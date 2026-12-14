@@ -1,6 +1,7 @@
 ﻿import { Miniflare } from "./site/node_modules/miniflare/dist/src/index.js";
 import { readFileSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
+import { digest } from "./site/app/mcp/service.ts";
 process.chdir("site");
 const mf = new Miniflare({
   modules: [
@@ -12,7 +13,10 @@ const mf = new Miniflare({
   compatibilityDate: "2026-05-15",
   compatibilityFlags: ["nodejs_compat"],
   d1Databases: ["DB"],
-  bindings: { RECIPE_OWNER: "owner@example.invalid" },
+  bindings: {
+    RECIPE_OWNER: "owner@example.invalid",
+    RECIPE_OWNER_DIGEST: await digest("test"),
+  },
 });
 try {
   const db = await mf.getD1Database("DB");
@@ -34,12 +38,12 @@ try {
     ],
     instructionGroups: [{ heading: "Method", steps: ["Mix"] }],
   };
-  async function rpc(email, method = "tools/call") {
+  async function rpc(email, method = "tools/call", id = "test") {
     const response = await mf.dispatchFetch("https://example.invalid/mcp", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "oai-authenticated-user-id": "test",
+        "oai-authenticated-user-id": id,
         "oai-authenticated-user-email": email,
       },
       body: JSON.stringify({
@@ -61,6 +65,11 @@ try {
   );
   assert.equal(
     (await rpc("other@example.invalid")).structuredContent.status,
+    "unauthorized",
+  );
+  assert.equal(
+    (await rpc("owner@example.invalid", "tools/call", "impostor"))
+      .structuredContent.status,
     "unauthorized",
   );
   const saved = (await rpc("owner@example.invalid")).structuredContent;

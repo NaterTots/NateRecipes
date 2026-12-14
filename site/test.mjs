@@ -1,14 +1,17 @@
 ﻿import assert from "node:assert/strict";
 import { clean, adapter, dump } from "./storage.mjs";
-import { call, authorized, publicPage } from "./app/mcp/service.ts";
+import { call, digest, authorized, publicPage } from "./app/mcp/service.ts";
 import { normalize, tools } from "./app/mcp/domain.ts";
 const sql = clean(),
   db = adapter(sql);
 import { handle } from "./app/mcp/handler.ts";
-const owner = "test@example.invalid",
+const owner = {
+    email: "test@example.invalid",
+    actor: await digest("owner-id"),
+  },
   identity = new Headers({
     "oai-authenticated-user-id": "owner-id",
-    "oai-authenticated-user-email": owner,
+    "oai-authenticated-user-email": owner.email,
   });
 const run = (name, args) =>
   call(db, name, args, identity, owner, "https://example.invalid");
@@ -16,11 +19,14 @@ const get = async (recipeId) => (await run("get_recipe", { recipeId })).recipe;
 const hit = (query) => run("search_recipes", { query });
 assert.equal(tools.length, 5);
 const h = new Headers();
-assert(!authorized(h, "owner"));
+assert(!(await authorized(h, owner)));
 h.set("oai-authenticated-user-id", "fake");
 h.set("oai-authenticated-user-email", "other");
-assert(!authorized(h, "owner"));
-assert(!authorized(h));
+assert(!(await authorized(h, owner)));
+assert(!(await authorized(h)));
+assert(!(await authorized(identity, { email: owner.email })));
+assert(!(await authorized(identity, { actor: owner.actor })));
+assert(await authorized(identity, owner));
 assert.equal(
   (await call(db, "create_recipe", {}, new Headers(), owner, "")).status,
   "unauthorized",
@@ -231,9 +237,17 @@ const count = dump(sql).revisions.length;
 for (const name of ["create_recipe", "append_note", "update_recipe"]) {
   for (const headers of [
     {},
-    { "x-user": owner },
+    { "x-user": owner.email },
     Object.fromEntries(h),
-    { "oai-authenticated-user-email": owner },
+    {
+      ...Object.fromEntries(identity),
+      "oai-authenticated-user-id": "impostor",
+    },
+    {
+      ...Object.fromEntries(identity),
+      "oai-authenticated-user-email": "other@example.invalid",
+    },
+    { "oai-authenticated-user-email": owner.email },
   ]) {
     assert.equal(
       (await (await rpc(headers, name, {})).json()).result.structuredContent

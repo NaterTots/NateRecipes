@@ -1,10 +1,14 @@
 ﻿import { inputs, fail, edit, validateRecord, build } from "./domain.ts";
 import type { Recipe } from "./domain.ts";
-export function authorized(h: Headers, owner?: string) {
+export type Owner = { email?: string; actor?: string };
+export async function authorized(h: Headers, owner?: Owner) {
+  const id = h.get("oai-authenticated-user-id");
   return (
-    !!owner &&
-    !!h.get("oai-authenticated-user-id") &&
-    h.get("oai-authenticated-user-email") === owner
+    !!id &&
+    !!owner?.email &&
+    !!owner.actor &&
+    h.get("oai-authenticated-user-email") === owner.email &&
+    (await digest(id)) === owner.actor
   );
 }
 const key = (s: string) =>
@@ -106,11 +110,11 @@ export async function call(
   name: string,
   args: any,
   headers: Headers,
-  owner: string | undefined,
+  owner: Owner | undefined,
   base: string,
 ): Promise<any> {
   try {
-    if (!authorized(headers, owner))
+    if (!(await authorized(headers, owner)))
       fail("unauthorized", "identity", "Sign in as the recipe owner.");
     if (!Object.hasOwn(inputs, name))
       fail("validation_error", "name", "Unknown tool.");

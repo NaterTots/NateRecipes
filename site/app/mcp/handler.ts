@@ -1,6 +1,6 @@
-import { call } from "./service.ts";
+import { call, type Owner } from "./service.ts";
 import { tools } from "./domain.ts";
-export async function handle(req: Request, db: D1Database, owner?: string) {
+export async function handle(req: Request, db: D1Database, owner?: Owner) {
   const h = req.headers;
   if (
     h.has("origin") ||

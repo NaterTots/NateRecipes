@@ -1,6 +1,6 @@
 # Phase 1 evidence · 2026-12-14
 
-## Release identity
+## Initial release identity (v1)
 
 * Production repository NaterTots/NateRecipes confirmed private by GitHub API. Sources pinned in PARITY_MATRIX.md. GitHub site/ tree **dda17bfb619133ce84b42d494240ac0d7ba7664b** matches the 122-file Sites source commit **d303e252ba03fcd0654cef820c7d3bb20028e470**. Check with git rev-parse HEAD:site. Deployment authority is the native Sites version, independent of GitHub.
 * Project appgprj_6b20514715fc8191831979654d9049ad. Saved version appgprj_6b20514715fc8191831979654d9049ad~appgver_6d9b9f87f76481919f6cfe21427d3a21 returned that source SHA. Deployment appgdep_6b2052fabaf88191b856019eaf6160ce succeeded at 20:35:14 UTC, env revision 1, MCP enabled, https://nates-recipes.naterworks.chatgpt.site.
@@ -66,3 +66,11 @@ Follow-up hosted inspection found six revisions total. Both recipes remain at re
 ## Hosted synthetic recovery / 2026-12-14 / PASS to local SQLite
 
 Two complete paginated Sites DB reads agreed. Saved the format 1 backup outside Git at ~/NateRecipesBackups/phase1-20261214-160735/synthetic.json. SHA-256 24C0936F7BE26ACE8A1A2C9940EB151A53C1D7DDE4E58965FE6B0D8F9C2487E5. Node 22 restored all six revision rows and zero archives into an empty in-memory database. All rows matched, integrity and foreign key checks passed, all receipts matched, both detail projections returned revision 3 with one note and 2 tbsp honey. No hosted writes. This small static fixture check does not establish transactional backup for an active collection or a hosted restore.
+
+## Owner authorization v2 / 2026-12-14
+
+Owner waived a separate public Site and live second-account exercise. Neither was performed. Production remains private. All six owner-confirmed desktop and Android writes carried the same Site-scoped actor digest. Configured that digest as a hosted secret alongside the verified owner email. The shared service checks both before any tool call. Missing or mismatched configuration denies access. No first-caller enrollment or web mutation route exists.
+
+Sites deployment appgdep_6b20637dd9f08191a69e950696333e50 succeeded with MCP and environment revision 2. Saved version appgprj_6b20514715fc8191831979654d9049ad~appgver_6828765c19bc81918c08769e0cbff2f3 returned source f5a2b9b043b6d39e9c84c78b7a04b048d58edaa9. GitHub site/ tree 2e0fd3e5bbe7fd23fdb98a15ff6feefed900ec54 matches that source. Plugin ID unchanged.
+
+PASS service regression, TypeScript, build and local Worker. Matching synthetic owner succeeded. A different ID with the correct email and the correct ID with a different email were denied. Live checks.py returned 401 for anonymous and fake identity and 403 for foreign Origin on all writers. Hosted revision count stayed six. These perimeter checks cannot verify public dispatch behavior. Native owner calls were tested on v1. The current authoring session lacks the production plugin tools for a v2 owner call.

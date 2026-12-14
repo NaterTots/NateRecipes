@@ -19,7 +19,7 @@ Report date, device, version, model, actual tools, approvals, IDs and revisions.
 
 ## Release hold
 
-Keep production owner-only. Before public release use a controlled disposable audience and independent non-owner. Verify anonymous display-only reads, denial of each mutation by non-owner and anonymous callers, identity header sanitization and cross-origin rejection. Compare revisions before and after. Stop if a forged identity reaches the service. Public testing remains pending.
+The owner waived the temporary public test and second-account exercise on 2026-12-14. No action is needed from another person. Keep this release private until the owner authorizes a change to public reading. Sharing must never grant editing permissions. The Site identity and both owner secrets must remain in place. If the owner loses access, verify the account and current Site identity before rotating either secret. Never disable the check or register a new owner automatically.
 
 For local recovery use Node 22.23.3 in site. Run node test.mjs. For a trusted local database run node storage.mjs export DB_PATH NEW_BACKUP_PATH then node storage.mjs restore NEW_DB_PATH BACKUP_PATH with absolute paths outside Git. Restore refuses existing destinations. Site source export excludes database contents. No remote restoration or migration is authorized.
 
