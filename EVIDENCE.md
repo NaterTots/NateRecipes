@@ -34,7 +34,7 @@ Transport calls the shared service. Successful writes contain receipt, changed I
 * Bad JSON returns 400, Origin or wrong MIME 403, over 64 KiB 413, unknown RPC method -32601. Recipe snapshot ceiling 60,000 bytes. 30 writes per minute. Search and duplicate checks scan current snapshots, so profile and index before real volume. No independent public read throttle yet. Numeric hints are subject to JSON number precision. Prefer exact display lines and string fractions.
 * [OpenAI Sites limits](https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites) list Plus hosting and 10 GB per database. Check Settings → Usage for remaining allowance. No account meter was available here. [Site plugin instructions](https://help.openai.com/en/articles/20001547-hosting-a-plugin-with-chatgpt-sites) and [plugin management](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) inform the owner steps.
 
-## Device acceptance ? 2026-12-14 ? Step 1 PASS
+## Device acceptance / 2026-12-14 / Step 1 PASS
 
 Owner confirmed Step 1 in ordinary desktop and Android chats. Subsequent read-only inspection of hosted D1 found exactly two create_recipe revisions with successful receipts matching recipe and request IDs.
 
@@ -43,8 +43,12 @@ Owner confirmed Step 1 in ordinary desktop and Android chats. Subsequent read-on
 |Synthetic Desktop 1214|33c28db8-9f0b-4d60-bc28-1dcf0ee8e6d5|1|i0_2|
 |Synthetic Pixel 1214|58ce904b-2284-416b-acfc-f049fcca411f|1|i0_2|
 
-Both snapshots store 6?8 pears with null unit, 1/2 cup yogurt, 3/2 tbsp honey, 3/4 tsp cinnamon and null salt quantity. Desktop used Unicode and Pixel used ASCII for the range and yogurt fraction. Step 1 supersedes the initial empty-store and device-test status above. Chat read calls and approval counts are not recorded in the mutation log. Continue with Step 2 on each existing recipe.
+Both snapshots store 6-8 pears with null unit, 1/2 cup yogurt, 3/2 tbsp honey, 3/4 tsp cinnamon and null salt quantity. Desktop used Unicode and Pixel used ASCII for the range and yogurt fraction. Step 1 supersedes the initial empty-store and device-test status above. Chat read calls and approval counts are not recorded in the mutation log. Continue with Step 2 on each existing recipe.
 
-## Device acceptance ? 2026-12-14 ? Step 2 PASS
+## Device acceptance / 2026-12-14 / Step 2 PASS
 
-Owner reported both edits appeared successful. Read-only D1 comparison of sequences 1 ? 3 (Desktop) and 2 ? 4 (Pixel) confirmed one update_recipe per record at revision 2. Both successful receipts matched recipe and request IDs and listed only i0_2. Honey changed from 3/2 to 2/1 tbsp with line ?2 tbsp honey?. All other recipe content and IDs were unchanged. The revision and update timestamp advanced. Desktop supplied a numeric quantity hint and an explicit Uncategorized aisle hint, leaving the normalized aisle unchanged. Pixel supplied a string quantity hint. Next check is append_note on each recipe.
+Owner reported both edits appeared successful. Read-only D1 comparison of sequences 1 to 3 (Desktop) and 2 to 4 (Pixel) confirmed one update_recipe per record at revision 2. Both successful receipts matched recipe and request IDs and listed only i0_2. Honey changed from 3/2 to 2/1 tbsp with line "2 tbsp honey". All other recipe content and IDs were unchanged. The revision and update timestamp advanced. Desktop supplied a numeric quantity hint and an explicit Uncategorized aisle hint, leaving the normalized aisle unchanged. Pixel supplied a string quantity hint. Next check is append_note on each recipe.
+
+## Device acceptance / 2026-12-14 / Step 3 PASS
+
+Hosted D1 sequences 5 (Desktop) and 6 (Pixel) each recorded one append_note at revision 3. The sole note reads "Try chilled." and carries the correct recipe ID, date and revision. Both successful receipts matched request, recipe and note IDs. Removing notes, revision and updatedAt from the comparison left identical content to revision 2, including 2 tbsp honey. Next check is replay, duplicate prevention and stale revision rejection.
