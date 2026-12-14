@@ -1,0 +1,35 @@
+# Phase 1 evidence · 2026-12-14
+
+## Release identity
+
+* Production repository NaterTots/NateRecipes confirmed private by GitHub API. Sources pinned in PARITY_MATRIX.md. GitHub site/ tree **dda17bfb619133ce84b42d494240ac0d7ba7664b** matches the 122-file Sites source commit **d303e252ba03fcd0654cef820c7d3bb20028e470**. Check with git rev-parse HEAD:site. Deployment authority is the native Sites version, independent of GitHub.
+* Project appgprj_6b20514715fc8191831979654d9049ad. Saved version appgprj_6b20514715fc8191831979654d9049ad~appgver_6d9b9f87f76481919f6cfe21427d3a21 returned that source SHA. Deployment appgdep_6b2052fabaf88191b856019eaf6160ce succeeded at 20:35:14 UTC, env revision 1, MCP enabled, https://nates-recipes.naterworks.chatgpt.site.
+* Local release.tar SHA-256 33294d589e6a15f875b485d079bd407260f1bde03d34cada2aa77c47a29a2176. Sites archive metadata content hash 59bdaec96cee54da2ff6cfe7efe3d62954fdc9893552b54cb8203db44c1d13fc differs. Verification uses the native version’s source SHA and Git tree. No claim of byte-identical hosted archive.
+* Nate's Recipes plugin_asdk_app_sites_0505e903fa6081918b706b0fa80778c2 reported already installed. Permissions returned resource.invoke, email and offline_access, default action policy unchanged. This authoring chat lists only Sandbox recipe tools. No production native call claimed.
+* Owner-only access list, one owner, no guests or groups. RECIPE_OWNER stored as a secret from the verified owner entry. Dispatch must authenticate and overwrite caller identity headers. The service requires a Site user ID and matching verified email. Never serve this Worker directly behind an untrusted identity proxy.
+
+## Checks
+
+|Surface|Result and limits|
+|---|---|
+|Legacy live read-only|PASS. GET /, /groceries, /pantry, /review and /api/search?q=test returned 200. No mutation attempted. See LEGACY_DRIFT.txt.|
+|Node 22.23.3 on Windows|PASS. Default Node 20 missed Rolldown Windows binding. Reinstalled lockfile using Node 22 npm ci --include=optional. TypeScript noEmit, node test.mjs and Sites Vinext build passed. Only / and /mcp application routes.|
+|SQLite synthetic regression|PASS. Nine revisions after tests. Five schemas, Unicode, mixed, decimal, range, count, missing unit, 400ml, package, invalid denominator, duplicate normalized title/source and token order, intentional variant, changed request conflict, paging, targeted changes, stale race, partial edit failure, forced insert failure then retry. Fresh restore matched all rows, integrity_check ok and note replay matched.|
+|Miniflare built Worker|PASS. Empty anonymous list, five-tool listing, simulated signed-in different email denied a valid create, simulated owner wrote synthetic pears, anonymous detail displayed title without request ID, hints or owner email. Platform dispatch is outside this test.|
+|Hosted private|PASS. Sites DB tables revisions and archives. Zero revisions before and after checks.py. Anonymous root, export, import, delete, restore 401. Direct JSON-RPC to each writer with empty arguments anonymous and fake identity 401, foreign Origin 403. These are perimeter checks only.|
+|Outstanding|NOT RUN ordinary device calls, actual non-owner, hosted public reads, public identity spoof resistance and hosted export/restore. Keep audience private.|
+
+## Reproduce
+
+Use Node 22.23.3. From site run npm ci --include=optional, node test.mjs, npx tsc --noEmit and npm run build using the portable Sites profile. From repository root run node worker-test.mjs and python checks.py https://nates-recipes.naterworks.chatgpt.site while private. The latter requires Python 3 and sends negative probes only. Local export commands are in OWNER_RUNBOOK.md.
+
+For another release open the same project using Sites source workflow in an isolated checkout. Compare native HEAD tree with git rev-parse HEAD:site before changes. Reconcile any drift first. Generate new schema migrations with npm run db:generate, never edit an applied migration. Run checks and build, package through Sites, publish the returned commit and archive privately and verify get_site_version source and deployment status. Import the exact native tree under site/ and compare tree IDs again. GitHub pushes alone do not deploy.
+
+## Service contract and limits
+
+Transport calls the shared service. Successful writes contain receipt, changed IDs and fields, URL, revision and warnings. Actor digest and request ID identify the receipt. Canonical validated payload and operation bind the digest. A single conditional insert advances the sequence with snapshot and receipt. A racing loser rereads and revalidates. Notes advance the recipe revision. Arrays preserve order. Initial child IDs are scoped to the immutable recipe ID and original path. Later additions use UUIDs. Private archives are reserved for versioned legacy provenance.
+
+* unauthorized — check owner connection. validation_error — fix the indicated input. not_found — search again.
+* possible_duplicate — inspect candidates. Only explicitly requested variants opt in. revision_conflict — reread before changing intent or resolving reused keys. retryable_error — inspect state and retry identical arguments and request ID after backoff. Never convert an edit to a create.
+* Bad JSON returns 400, Origin or wrong MIME 403, over 64 KiB 413, unknown RPC method -32601. Recipe snapshot ceiling 60,000 bytes. 30 writes per minute. Search and duplicate checks scan current snapshots, so profile and index before real volume. No independent public read throttle yet. Numeric hints are subject to JSON number precision. Prefer exact display lines and string fractions.
+* [OpenAI Sites limits](https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites) list Plus hosting and 10 GB per database. Check Settings → Usage for remaining allowance. No account meter was available here. [Site plugin instructions](https://help.openai.com/en/articles/20001547-hosting-a-plugin-with-chatgpt-sites) and [plugin management](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) inform the owner steps.

@@ -1,0 +1,33 @@
+import {
+  sqliteTable,
+  integer,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
+// One immutable row commits a snapshot, audit identity and receipt together.
+export const revisions = sqliteTable(
+  "revisions",
+  {
+    seq: integer().primaryKey(),
+    recipeId: text().notNull(),
+    revision: integer().notNull(),
+    actor: text().notNull(),
+    requestId: text().notNull(),
+    hash: text().notNull(),
+    operation: text().notNull(),
+    at: text().notNull(),
+    snapshot: text().notNull(),
+    receipt: text().notNull(),
+  },
+  (t) => [
+    uniqueIndex("recipe_version").on(t.recipeId, t.revision),
+    uniqueIndex("request_key").on(t.actor, t.requestId),
+  ],
+);
+export const archives = sqliteTable("archives", {
+  sourceId: text().primaryKey(),
+  format: integer().notNull(),
+  sourceRevision: text().notNull(),
+  destinationRevision: integer(),
+  raw: text().notNull(),
+});

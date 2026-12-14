@@ -1,0 +1,20 @@
+﻿# Legacy parity audit · 2026-12-14
+
+The baseline is the deployed Worker plus the working tree where it differs from Git. GitHub HEAD and local HEAD agree in each reference.
+
+* NateRecipesGPT at a5d5d36bffc5a521d22f21422e319a211f03520e is dirty. See LEGACY_DRIFT.txt for paths and file fingerprints. Migrations 0005–0007, pantry.ts and scale.ts are outside that commit. The public home linked Pantry, Groceries, Handoff and Review. This supports the newer navigation. No deployed build SHA was exposed. Local edits are candidates for parity, without assuming every edit is live.
+* nates-recipes-sandbox at 5ca9957493277bfff7b8ea6066f36569cd427357 is clean. Exported HEAD:source via git archive. Retained Vinext, Worker, lockfile, Sites authentication convention, RPC discovery, JSON schemas, parser, edit switch, page structure and SQLite tests. Removed probes, fixture creation, reset and export routes. Replaced book storage. Sandbox device evidence stays separate.
+
+|Legacy behavior and source|Phase 1 state|Remaining parity work|
+|---|---|---|
+|worker.ts, render.ts, style.css, fonts.css, ASSETS. Public library, search, recipe details, slugs, history and API|Read projection, paged cards and detail by ID. Private dispatch. MCP search supports aliases, tags and ingredients|Public audience test, slug redirects, browser filtering, history, accessibility and mobile visual comparison|
+|model.ts, draft-schema.json. Title, subtitle, credit, yield, free times, tags, make ahead, photo path and alt|Typed optional metadata, originalTimes plus structured times, photos with asset IDs. Title ID independent of mutable text|Verify asset bytes, rights, rendering, time display and field lengths against real records only after approval|
+|Ordered groups, instructions with lead, ingredients with form, preparation, qualifiers, store, pantry, aisle, canonical identity and min/max|Ordered arrays, scoped stable IDs, structured steps, reduced fractions, retained display lines and hints. Supports package, alternative and equivalence metadata|Map legacy canonical to canonicalName and maxQuantity to upper bound. Review limits without truncation|
+|0001 recipes, revisions, notes, commands, receipts, cache_version. 0006 deletes related rows. 0007 recipe_urls|Immutable snapshots and actor-scoped receipts. Notes advance revision and carry date, type and revision. Deletion marker and slug reserved|Separate source mapping in archives by source and revision. Retain unknown fields privately. Never replay commands. Check what deletion left. No history, delete or restore tools yet|
+|collections, collection_members, ingredients and aliases, Thanksgiving ordering|Per-recipe membership and position, recipe aliases, canonical ingredient search|Preserve empty collections, ingredient alias/form dictionary and ordering independently. Recipe aliases cannot substitute for ingredient aliases|
+|client.ts, scale.ts, grocery.ts, pantry.ts, 0005. Local selection and meal plan, serving multipliers, rational conversions, buying guide, aisle sorting, pantry state, Keep text|Ingredient metadata only|Port exact aggregation, ingredientName, form separation, package scaling, pantry revision checks and Keep output with core.test.ts. Explain upper bound and count equivalents once|
+|render.ts and print styles, scripts/pdf-check.py and browser checks|Basic responsive read page|Print, PDF, meal plan and Pixel checks deferred|
+|auth.ts, handoff.ts, encoder.js, instructions.ts, OAuth, session, review and commit|Replaced for routine operations by Sites identity and five native tools|No draft links, OAuth data, sessions or pending command imports. Preserve original links for later cutover planning|
+|wrangler.jsonc DB, assets, READ_LIMIT, WRITE_LIMIT, cachedRoute|New Sites DB, no shared bindings. Mutation limit and bounded inputs|Measure hosted usage, read throttling and cache behavior before public traffic|
+
+A future importer must scope deterministic child IDs by legacy ID and original structural path, preserve those IDs across revisions, keep original timestamps and note lineage, and archive unmapped fields under a versioned key. No import has run.

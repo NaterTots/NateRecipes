@@ -1,0 +1,5 @@
+*.tar
+*.sqlite*
+*.db
+*.env
+/private-backups/
