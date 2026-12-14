@@ -44,3 +44,7 @@ Owner confirmed Step 1 in ordinary desktop and Android chats. Subsequent read-on
 |Synthetic Pixel 1214|58ce904b-2284-416b-acfc-f049fcca411f|1|i0_2|
 
 Both snapshots store 6?8 pears with null unit, 1/2 cup yogurt, 3/2 tbsp honey, 3/4 tsp cinnamon and null salt quantity. Desktop used Unicode and Pixel used ASCII for the range and yogurt fraction. Step 1 supersedes the initial empty-store and device-test status above. Chat read calls and approval counts are not recorded in the mutation log. Continue with Step 2 on each existing recipe.
+
+## Device acceptance ? 2026-12-14 ? Step 2 PASS
+
+Owner reported both edits appeared successful. Read-only D1 comparison of sequences 1 ? 3 (Desktop) and 2 ? 4 (Pixel) confirmed one update_recipe per record at revision 2. Both successful receipts matched recipe and request IDs and listed only i0_2. Honey changed from 3/2 to 2/1 tbsp with line ?2 tbsp honey?. All other recipe content and IDs were unchanged. The revision and update timestamp advanced. Desktop supplied a numeric quantity hint and an explicit Uncategorized aisle hint, leaving the normalized aisle unchanged. Pixel supplied a string quantity hint. Next check is append_note on each recipe.
