@@ -33,3 +33,14 @@ Transport calls the shared service. Successful writes contain receipt, changed I
 * possible_duplicate — inspect candidates. Only explicitly requested variants opt in. revision_conflict — reread before changing intent or resolving reused keys. retryable_error — inspect state and retry identical arguments and request ID after backoff. Never convert an edit to a create.
 * Bad JSON returns 400, Origin or wrong MIME 403, over 64 KiB 413, unknown RPC method -32601. Recipe snapshot ceiling 60,000 bytes. 30 writes per minute. Search and duplicate checks scan current snapshots, so profile and index before real volume. No independent public read throttle yet. Numeric hints are subject to JSON number precision. Prefer exact display lines and string fractions.
 * [OpenAI Sites limits](https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites) list Plus hosting and 10 GB per database. Check Settings → Usage for remaining allowance. No account meter was available here. [Site plugin instructions](https://help.openai.com/en/articles/20001547-hosting-a-plugin-with-chatgpt-sites) and [plugin management](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) inform the owner steps.
+
+## Device acceptance ? 2026-12-14 ? Step 1 PASS
+
+Owner confirmed Step 1 in ordinary desktop and Android chats. Subsequent read-only inspection of hosted D1 found exactly two create_recipe revisions with successful receipts matching recipe and request IDs.
+
+|Title|Recipe ID|Revision|Honey ID|
+|---|---|---|---|
+|Synthetic Desktop 1214|33c28db8-9f0b-4d60-bc28-1dcf0ee8e6d5|1|i0_2|
+|Synthetic Pixel 1214|58ce904b-2284-416b-acfc-f049fcca411f|1|i0_2|
+
+Both snapshots store 6?8 pears with null unit, 1/2 cup yogurt, 3/2 tbsp honey, 3/4 tsp cinnamon and null salt quantity. Desktop used Unicode and Pixel used ASCII for the range and yogurt fraction. Step 1 supersedes the initial empty-store and device-test status above. Chat read calls and approval counts are not recorded in the mutation log. Continue with Step 2 on each existing recipe.
