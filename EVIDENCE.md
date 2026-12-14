@@ -56,3 +56,9 @@ Hosted D1 sequences 5 (Desktop) and 6 (Pixel) each recorded one append_note at r
 ## Device acceptance / 2026-12-14 / Step 4 PASS
 
 Owner reported all six checks passed across desktop and Android (exact note replay, duplicate create and stale edit on each). Paginated D1 inspection found exactly the original six committed revisions across two recipes. Each remains at revision 3 with 2 tbsp honey, one "Try chilled." note and no tags. No duplicate recipe, note or stale edit persisted. The ledger confirms the resulting state. Replay responses and rejected calls do not create rows, so their individual outcomes are owner-reported.
+
+## Device acceptance / 2026-12-14 / Steps 5 and 6 PASS
+
+Owner confirmed fresh-chat retrieval after reopening ChatGPT and automatic production plugin selection without @ on desktop and Android. All six device steps passed on both platforms. These read-only interactions are owner-reported. The mutation ledger cannot identify plugin selection or approval prompts.
+
+Follow-up hosted inspection found six revisions total. Both recipes remain at revision 3 with 2 tbsp honey, one "Try chilled." note and no tags. The Site still lists one allowed user and zero external visitors. Hosted public access, independent non-owner authorization and hosted recovery remain open.
