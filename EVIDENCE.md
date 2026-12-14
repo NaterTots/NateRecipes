@@ -52,3 +52,7 @@ Owner reported both edits appeared successful. Read-only D1 comparison of sequen
 ## Device acceptance / 2026-12-14 / Step 3 PASS
 
 Hosted D1 sequences 5 (Desktop) and 6 (Pixel) each recorded one append_note at revision 3. The sole note reads "Try chilled." and carries the correct recipe ID, date and revision. Both successful receipts matched request, recipe and note IDs. Removing notes, revision and updatedAt from the comparison left identical content to revision 2, including 2 tbsp honey. Next check is replay, duplicate prevention and stale revision rejection.
+
+## Device acceptance / 2026-12-14 / Step 4 PASS
+
+Owner reported all six checks passed across desktop and Android (exact note replay, duplicate create and stale edit on each). Paginated D1 inspection found exactly the original six committed revisions across two recipes. Each remains at revision 3 with 2 tbsp honey, one "Try chilled." note and no tags. No duplicate recipe, note or stale edit persisted. The ledger confirms the resulting state. Replay responses and rejected calls do not create rows, so their individual outcomes are owner-reported.
