@@ -39,7 +39,7 @@ export async function handle(req: Request, db: D1Database, owner?: Owner) {
     return reply({
       protocolVersion: "2025-06-18",
       capabilities: { tools: {} },
-      serverInfo: { name: "nates-recipes", version: "2.0.0" },
+      serverInfo: { name: "nates-recipes", version: "3.0.0" },
     });
   if (method === "notifications/initialized")
     return new Response(null, { status: 202 });

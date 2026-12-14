@@ -1,3 +1,4 @@
+﻿import { product } from "./book/catalog.ts";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync, existsSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -15,8 +16,14 @@ export function clean(
       "utf8",
     ),
   );
+  db.exec(
+    readFileSync(
+      new URL("./drizzle/0001_dry_micromax.sql", import.meta.url),
+      "utf8",
+    ),
+  );
   db.exec("BEGIN");
-  for (const table of ["revisions", "archives"]) {
+  for (const table of ["revisions", "archives", "pantry"]) {
     const keys = db
       .prepare("PRAGMA table_info(" + table + ")")
       .all()
@@ -24,7 +31,15 @@ export function clean(
     const stmt = db.prepare(
       "INSERT INTO " + table + " VALUES(" + keys.map(() => "?").join(",") + ")",
     );
-    for (const row of backup[table]) stmt.run(...keys.map((k) => row[k]));
+    for (const row of backup[table] ?? []) stmt.run(...keys.map((k) => row[k]));
+  }
+  const insert = db.prepare("INSERT OR IGNORE INTO products VALUES(?,?,?)");
+  for (const row of backup.revisions) {
+    for (const g of JSON.parse(row.snapshot).ingredientGroups)
+      for (const item of g.ingredients) {
+        const p = product(item);
+        insert.run(row.seq, p.canonical, p.form);
+      }
   }
   db.exec("COMMIT");
   return db;
@@ -32,14 +47,29 @@ export function clean(
 export function dump(db) {
   return {
     format: 1,
+    ...(db.prepare("SELECT COUNT(*) AS n FROM pantry").get().n
+      ? { pantry: db.prepare("SELECT * FROM pantry ORDER BY revision").all() }
+      : {}),
     revisions: db.prepare("SELECT * FROM revisions ORDER BY seq").all(),
     archives: db.prepare("SELECT * FROM archives ORDER BY sourceId").all(),
   };
 }
 export const adapter = (db) => ({
+  batch(stmts) {
+    db.exec("BEGIN");
+    try {
+      const results = stmts.map((s) => (s.read ? s.all() : s.run()));
+      db.exec("COMMIT");
+      return results;
+    } catch (e) {
+      db.exec("ROLLBACK");
+      throw e;
+    }
+  },
   prepare(q) {
     const s = db.prepare(q);
     const bind = (...a) => ({
+      read: q.startsWith("SELECT"),
       first: () => s.get(...a),
       all: () => ({ results: s.all(...a) }),
       run: () => ({ meta: s.run(...a) }),

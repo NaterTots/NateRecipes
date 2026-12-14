@@ -1,16 +1,17 @@
-# Phase 1 · 2026-12-14 · Awaiting Phase 1 approval
+﻿# Phase 2 · 2026-12-14 · Private release awaiting owner acceptance
 
-[Private Nate’s Recipes](https://nates-recipes.naterworks.chatgpt.site) is deployed. The production plugin is installed with a connection grant. The hosted store contains two synthetic recipes at revision 3. No real records, shared databases, external paid dependencies or changes to either reference system.
+[Nate’s Recipes](https://nates-recipes.naterworks.chatgpt.site) version 3 is live for the owner. The same personal plugin has nine tools in the release. Both synthetic recipes and all six original revisions are intact. No production data, paid services, public audience or reference-site changes.
 
-|Gate|Result|
+|Checkpoint|Result|
 |---|---|
-|Audit, build, schema, native publication, Git tree comparison|PASS|
-|Local SQLite mutation, fault, retry, restore and Worker boundary tests|PASS|
-|Private anonymous, forged header and cross-site requests|PASS|
-|Desktop and Android device acceptance|PASS. Owner confirmed all six steps on both devices, including fresh-chat persistence and automatic production plugin selection. Native approval counts were not recorded.|
-|Hosted synthetic export and clean local restore|PASS. A hosted-to-hosted restore remains untested.|
-|Signed-in non-owner, public dispatch header handling and anonymous hosted display|WAIVED by owner. Public audience behavior remains unverified. No temporary Site or second account required.|
-|Owner authorization v2|Deployed. Verified email and pinned Site user ID digest required together. Local positive and negative checks passed. Live private denials passed. Native owner calls were observed on v1 only.|
-|Account usage remaining and exact legacy deploy SHA|Unverified|
+|Phase 1|Approved to proceed. Owner waived the temporary public Site and independent-account tests.|
+|Legacy comparison, catalog, shopping, lifecycle, safeguards|PASS in local Worker tests and browser comparisons. See PARITY_MATRIX.md for scope and limitations.|
+|Five starter cards, notes, long pagination, two kinds of exclusion|PASS across ten real Chromium PDFs.|
+|Hosted D1 migration, private perimeter and source tree|PASS. The original six hosted revision rows were unchanged.|
+|Live mobile-width Chromium with service access|PASS for search, both recipe details and histories, grocery selection and reload. No owner identity supplied.|
+|Backup rehearsal|PASS for two isolated restores. No hosted data was overwritten.|
+|Physical Pixel Keep, desktop print, hosted owner download and ordinary-chat discovery of the new tools|OWNER CHECK. Follow Phase 2 in OWNER_RUNBOOK.md.|
+|Public anonymous and independent non-owner tests|WAIVED, not executed. This release remains private.|
+|Non-browser filtered HTTP requests|LIMITATION. Python received edge 403 on query URLs. Live Chromium passed. Confirm the desired read experience before cutover.|
 
-**Phase 1 approval gate.** Keep production private and synthetic until authorized otherwise. No Phase 2 work, migration or retirement is authorized. See EVIDENCE.md for the v2 deployment.
+The production plugin is the authoring path. No old draft links are committed. Do not start Phase 3, migrate data, open access, change either existing deployment or decommission anything without explicit approval. Next prompt after device checks — “Reconcile these Phase 2 results and report remaining parity gaps. Stay in Phase 2.”

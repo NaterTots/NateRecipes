@@ -18,3 +18,34 @@ The baseline is the deployed Worker plus the working tree where it differs from 
 |wrangler.jsonc DB, assets, READ_LIMIT, WRITE_LIMIT, cachedRoute|New Sites DB, no shared bindings. Mutation limit and bounded inputs|Measure hosted usage, read throttling and cache behavior before public traffic|
 
 A future importer must scope deterministic child IDs by legacy ID and original structural path, preserve those IDs across revisions, keep original timestamps and note lineage, and archive unmapped fields under a versioned key. No import has run.
+
+## Phase 2 implementation map · 2026-12-14
+
+The rows above capture Phase 1. This table tracks the Phase 2 work against the active legacy working tree. All new route names below are relative to the Site. Results follow in the verification section.
+
+|Old surface and evidence|Phase 2 target|Verification|
+|---|---|---|
+|GET /, /api/search, /api/collections, src/worker.ts, scripts/browser.ts|Title, tag and multi-ingredient form, collection selection, ranked result cards, empty state and paging|Browser navigation, search order, matched/missing and collection tests|
+|/recipes/:slug, /api/recipes/:id?revision, /history/:id, src/render.ts, src/scale.ts|Keep URLs, ID aliases and history, print/notes, scale, add to list, public data links|Browser, rename, restore and historical reads|
+|/groceries, src/client.ts, grocery.ts, scripts/check-meal-plan.ts, tests/core.test.ts|Search/add/remove/clear meal plan, multipliers, persisted checks, pantry toggle, collection add, Keep and print|Shared fixture comparison, mobile browser and PDF checks|
+|/pantry, /api/pantry, src/pantry.ts, scripts/test-pantry-browser.ts|Household list, add/remove, query preview, owner save and revision conflict|Authorization, persisted read and stale writes|
+|style.css, fonts.css, scripts/pdf-check.py, scripts/compare-pixel.mjs|Original screen and Letter print styles, optional notes, long pagination|Real Chromium PDFs, narrow and wide browser|
+|/review, /handoff, /instructions.md, /api/commit, auth/*, /api/session, handoff.ts, instructions.ts, auth.ts, scripts/owner-browser.ts|Retire draft editor, GitHub login and compressed drafts. Inert migration notice, native owner-only tools and Sites identity. No legacy payload accepted|No writes via old routes. Owner, forged identity and lifecycle tests|
+|/robots.txt, cache_version and read/write rate limits, tests/integration.test.ts|Noindex, fresh reads, bounded API, rate controls|Headers, pagination and post-write visibility|
+|scripts/restore-check.py, 0001–0007, static assets|Versioned owner backup with checksums and isolated restore|Corruption, existing destination and full reconciliation|
+
+## Phase 2 verification · private version 3
+
+|Surface|Implementation|Test and result|
+|---|---|---|
+|Home, filters and navigation|site/book/web.ts, catalog.ts, render.ts and public/style.css. Server-rendered GET forms, links, titles, tags, aliases, collection order, no-match reset and paging|PASS browser-parity.mjs desktop and 393px, live-browser.mjs private Chromium. Manual screen-reader review remains open.|
+|Recipe display, links, history and notes|catalog.ts display projection, render.ts, client.ts, scale.ts. Current ID and original Phase 1 query links lead to the stable slug. Titles can change without breaking it. Grouped ingredients, bold leads, make-ahead, credits, source, optional photo and newest notes.|PASS phase2.mjs rename, older snapshots, restore, note ordering and tag search. PASS live synthetic links and histories. No original photos in the reference public folder or five starter fixtures. Production image inventory remains for approved migration.|
+|Ingredient lookup|products index by canonical name, state and revision. Legacy approved aliases, partial matching, missing terms and stable tie breaks. Older pre-index rows use a bounded fallback.|PASS phase2.mjs ambiguous roast beef, chuck versus leftovers, exact/alias/partial order, missing eggs, step-only nutmeg. PASS private Chromium pears query. Direct Python query URLs returned edge 403.|
+|Native lifecycle|site/app/mcp/domain.ts and service.ts. Five retained tools plus list_recipes, get_recipe_version, delete_recipe, restore_recipe. Metadata changes, group insertion/reordering/rename/removal, remove ingredient/step and set lead. Delete is recoverable. Restore advances history and retains notes.|PASS site/test.mjs, site/phase2.mjs, worker-test.mjs. Stable salmon and side, unchanged carrots with half-berbere note, replay, race, failed write rollback, stale delete, soft deletion, restore and nine-tool discovery. New native tools in an ordinary account chat await owner confirmation.|
+|Meal plan and grocery output|book/client.ts, grocery.ts and pantry.ts. Device selection, collection add, scaling, per-item and pantry exclusion, reset, Keep and print. Original buying estimates separated from unrounded requirements. Different sized packs and unknown amounts remain distinct.|PASS browser-parity.mjs and phase2.mjs. Original and new engines match required amounts. Desktop/mobile-width selection, reload, exclusion and clipboard or fallback exercised. Actual Pixel Keep paste pending.|
+|Pantry and web mutation boundary|book/web.ts and pantry.ts. Shared pantry list, query preview, revision check, same-origin custom header and exact two-part owner check. No public recipe writer. Old draft routes show notice and ignore input.|PASS site/phase2.mjs and worker-test.mjs owner write, non-owner, foreign Origin, conflict and inert legacy routes. Live private dispatch rejects anonymous POST.|
+|Print and styling|Legacy public/style.css and fonts.css plus responsive fixes. Default Letter portrait, optional notes, checkbox grocery output.|PASS verify-print.py on ten Chromium PDFs. Five single-page cards, a three-page stress card, notes toggle and grocery exclusion.|
+|Backup and asset handling|book/portable.ts, scripts/book.mjs, storage.mjs, restore.mjs, /backup, /export and /api/backup/validate. Owner-only download and dry-run upload, explicit isolated import. Compiled static photo inventory. Derived product index rebuilt.|PASS local Worker export, owner and anonymous checks, checksum corruption, restore and existing destination refusal. Owner download on hosted account pending.|
+|Operations|Private no-store, X-Robots-Tag, same-origin content policy, /robots.txt, per-isolate read budget, global recipe write budget, additive migrations and atomic D1 batch.|PASS deployed private negative tests, migration and six-row comparison. Public audience and independent account tests waived by owner. No hosted rate guarantee across isolates.|
+
+The existing Sandbox and Cloudflare site remain in service. No Cloudflare account exports, end-user recipe transfers or changes to the legacy deployments were made. The starter cards were read offline for regression only. Phase 3 is not authorized.

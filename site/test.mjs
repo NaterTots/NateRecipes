@@ -1,4 +1,4 @@
-﻿import assert from "node:assert/strict";
+import assert from "node:assert/strict";
 import { clean, adapter, dump } from "./storage.mjs";
 import { call, digest, authorized, publicPage } from "./app/mcp/service.ts";
 import { normalize, tools } from "./app/mcp/domain.ts";
@@ -17,7 +17,7 @@ const run = (name, args) =>
   call(db, name, args, identity, owner, "https://example.invalid");
 const get = async (recipeId) => (await run("get_recipe", { recipeId })).recipe;
 const hit = (query) => run("search_recipes", { query });
-assert.equal(tools.length, 5);
+assert.equal(tools.length, 9);
 const h = new Headers();
 assert(!(await authorized(h, owner)));
 h.set("oai-authenticated-user-id", "fake");
@@ -106,7 +106,13 @@ assert.equal(
 );
 const salmon = (
     await create("fish", {
-      title: "Synthetic fish",
+      title: "Synthetic salmon",
+      ingredientGroups: [
+        {
+          heading: "Salmon",
+          ingredients: [{ line: "2 salmon fillets" }, { line: "half a lemon" }],
+        },
+      ],
       sourceUrl: undefined,
       instructionGroups: [{ heading: "Method", steps: ["One", "Two"] }],
     })
@@ -234,7 +240,13 @@ const rpc = async (headers, name, args) =>
     owner,
   );
 const count = dump(sql).revisions.length;
-for (const name of ["create_recipe", "append_note", "update_recipe"]) {
+for (const name of [
+  "create_recipe",
+  "append_note",
+  "update_recipe",
+  "delete_recipe",
+  "restore_recipe",
+]) {
   for (const headers of [
     {},
     { "x-user": owner.email },

@@ -1,4 +1,12 @@
-﻿import { inputs, fail, edit, validateRecord, build } from "./domain.ts";
+import { photos } from "../../book/photos.ts";
+import {
+  link,
+  slug,
+  indexStatement,
+  rank,
+  product,
+} from "../../book/catalog.ts";
+import { inputs, fail, edit, validateRecord, build } from "./domain.ts";
 import type { Recipe } from "./domain.ts";
 export type Owner = { email?: string; actor?: string };
 export async function authorized(h: Headers, owner?: Owner) {
@@ -50,9 +58,7 @@ async function rows(
   const result = await (args.length ? stmt.bind(...args) : stmt).all<{
     snapshot: string;
   }>();
-  return result.results
-    .map((row) => JSON.parse(row.snapshot) as Recipe)
-    .filter((r) => !r.deletedAt);
+  return result.results.map((row) => JSON.parse(row.snapshot) as Recipe);
 }
 export async function publicPage(db: D1Database, id?: string, page = 0) {
   const records = id
@@ -62,31 +68,33 @@ export async function publicPage(db: D1Database, id?: string, page = 0) {
         latest + " ORDER BY seq DESC LIMIT 21 OFFSET ?",
         Math.min(page, 100000) * 20,
       );
-  return records.map((r) => ({
-    id: r.id,
-    title: r.title,
-    revision: r.revision,
-    yield: r.yield,
-    tags: r.tags,
-    times: r.times,
-    sourceUrl: r.sourceUrl,
-    attribution: r.attribution,
-    ingredientGroups: r.ingredientGroups.map((g) => ({
-      id: g.id,
-      heading: g.heading,
-      ingredients: g.ingredients.map(({ id, line }) => ({ id, line })),
-    })),
-    instructionGroups: r.instructionGroups.map((g) => ({
-      id: g.id,
-      heading: g.heading,
-      steps: g.steps.map((v) => ({
-        id: v.id,
-        text: v.text,
-        lead: "lead" in v ? v.lead : undefined,
+  return records
+    .filter((r) => !r.deletedAt)
+    .map((r) => ({
+      id: r.id,
+      title: r.title,
+      revision: r.revision,
+      yield: r.yield,
+      tags: r.tags,
+      times: r.times,
+      sourceUrl: r.sourceUrl,
+      attribution: r.attribution,
+      ingredientGroups: r.ingredientGroups.map((g) => ({
+        id: g.id,
+        heading: g.heading,
+        ingredients: g.ingredients.map(({ id, line }) => ({ id, line })),
       })),
-    })),
-    notes: r.notes.map(({ id, date, text }) => ({ id, date, text })),
-  }));
+      instructionGroups: r.instructionGroups.map((g) => ({
+        id: g.id,
+        heading: g.heading,
+        steps: g.steps.map((v) => ({
+          id: v.id,
+          text: v.text,
+          lead: "lead" in v ? v.lead : undefined,
+        })),
+      })),
+      notes: r.notes.map(({ id, date, text }) => ({ id, date, text })),
+    }));
 }
 const fingerprint = (s: string) =>
   key(s)
@@ -130,7 +138,49 @@ export async function call(
     const a: any = parsed.data,
       actor = await digest(headers.get("oai-authenticated-user-id")!),
       hash = await digest([actor, name, a]),
-      url = (id: string) => base + "/?recipe=" + encodeURIComponent(id);
+      url = (r: Recipe) => base + link(r);
+    if (name === "get_recipe_version") {
+      if (a.revision) {
+        const [record] = await rows(
+          db,
+          "SELECT snapshot FROM revisions WHERE recipeId=? AND revision=?",
+          a.recipeId,
+          a.revision,
+        );
+        if (!record) fail("not_found", "revision", "No such version.");
+        return { status: "ok", recipe: record, url: url(record) };
+      }
+      const versions = await db
+        .prepare(
+          "SELECT revision,at,operation FROM revisions WHERE recipeId=? AND revision<? ORDER BY revision DESC LIMIT 21",
+        )
+        .bind(a.recipeId, a.beforeRevision ?? Number.MAX_SAFE_INTEGER)
+        .all<{ revision: number }>();
+      return {
+        status: "ok",
+        versions: versions.results.slice(0, 20),
+        beforeRevision:
+          versions.results.length > 20 ? versions.results[19].revision : null,
+      };
+    }
+    if (name === "list_recipes") {
+      const n = a.limit ?? 10,
+        offset = a.cursor ?? 0;
+      const page = await rows(
+        db,
+        latest +
+          " AND json_extract(snapshot,'$.deletedAt') IS " +
+          (a.deleted ? "NOT " : "") +
+          "NULL ORDER BY recipeId LIMIT ? OFFSET ?",
+        n + 1,
+        offset,
+      );
+      return {
+        status: "ok",
+        results: page.slice(0, n).map((r) => ({ ...summary(r), url: url(r) })),
+        cursor: page.length > n ? offset + n : null,
+      };
+    }
     for (let attempt = 0; attempt < 4; attempt++) {
       const state = await db
         .prepare("SELECT COALESCE(MAX(seq),0) AS seq FROM revisions")
@@ -141,37 +191,52 @@ export async function call(
           ? await rows(db, latest + " ORDER BY recipeId")
           : await rows(db, latest + " AND recipeId=?", a.recipeId);
       if (name === "search_recipes") {
-        const hits = recipes.filter(
-          (r) =>
-            (!a.filters?.tag ||
-              r.tags.some((t) => key(t) === key(a.filters.tag))) &&
-            (!a.filters?.ingredient ||
-              r.ingredientGroups.some((g) =>
-                g.ingredients.some((i) =>
-                  key(i.line + " " + (i.canonicalName ?? "")).includes(
-                    key(a.filters.ingredient),
-                  ),
-                ),
-              )) &&
-            key(a.query)
-              .split(" ")
-              .every((q) =>
-                key(
-                  [
-                    r.id,
-                    r.title,
-                    r.slug,
-                    ...(r.aliases ?? []),
-                    ...r.tags,
-                    ...r.ingredientGroups.flatMap((g) =>
-                      g.ingredients.map(
-                        (i) => i.line + " " + (i.canonicalName ?? ""),
-                      ),
-                    ),
-                  ].join(" "),
-                ).includes(q),
-              ),
-        );
+        const terms = (a.filters?.ingredient ?? "")
+          .split(",")
+          .map(key)
+          .filter(Boolean);
+        const scores = new Map<string, number>();
+        const hits = recipes
+          .filter((r) => !r.deletedAt)
+          .filter((r) => {
+            const items = r.ingredientGroups.flatMap((g) =>
+              g.ingredients.map(product),
+            );
+            const score = rank(
+              terms.length ? terms : [key(a.query)],
+              items,
+            ).score;
+            scores.set(r.id, score);
+            return !terms.length || score > 0;
+          })
+          .filter(
+            (r) =>
+              (!a.filters?.tag ||
+                r.tags.some((t) => key(t) === key(a.filters.tag))) &&
+              ((!terms.length && !!scores.get(r.id)) ||
+                key(a.query)
+                  .split(" ")
+                  .every((q) =>
+                    key(
+                      [
+                        r.id,
+                        r.title,
+                        r.slug,
+                        ...(r.aliases ?? []),
+                        ...r.tags,
+                        ...r.ingredientGroups.flatMap((g) =>
+                          g.ingredients.map(
+                            (i) => i.line + " " + (i.canonicalName ?? ""),
+                          ),
+                        ),
+                      ].join(" "),
+                    ).includes(q),
+                  )),
+          )
+          .sort(
+            (a, b) =>
+              scores.get(b.id)! - scores.get(a.id)! || a.id.localeCompare(b.id),
+          );
         return {
           status: "ok",
           match:
@@ -183,7 +248,7 @@ export async function call(
           count: hits.length,
           results: hits
             .slice(a.cursor ?? 0, (a.cursor ?? 0) + (a.limit ?? 10))
-            .map((r) => ({ ...summary(r), url: url(r.id) })),
+            .map((r) => ({ ...summary(r), url: url(r) })),
           cursor:
             (a.cursor ?? 0) + (a.limit ?? 10) < hits.length
               ? (a.cursor ?? 0) + (a.limit ?? 10)
@@ -192,9 +257,9 @@ export async function call(
       }
       const existing = recipes.find((r) => r.id === a.recipeId);
       if (name === "get_recipe") {
-        if (!existing)
+        if (!existing || existing.deletedAt)
           fail("not_found", "recipeId", "Search for the recipe first.");
-        return { status: "ok", recipe: existing, url: url(existing.id) };
+        return { status: "ok", recipe: existing, url: url(existing) };
       }
       const prior = await db
         .prepare(
@@ -211,6 +276,12 @@ export async function call(
           );
         return JSON.parse(prior.receipt);
       }
+      if (existing?.deletedAt && name !== "restore_recipe")
+        fail(
+          "not_found",
+          "recipeId",
+          "Recipe deleted. Only restore with explicit intent.",
+        );
       const now = new Date().toISOString(),
         warnings: string[] = [];
       if (
@@ -249,7 +320,7 @@ export async function call(
             },
           );
         r = build(a.recipe, crypto.randomUUID(), now, warnings);
-        recipes.push(r);
+        r.slug = slug(r);
         changedIds = [r.id];
       } else {
         if (!existing)
@@ -259,6 +330,7 @@ export async function call(
             "Search again. Never create a replacement.",
           );
         r = existing;
+        r.slug = slug(r);
         if (r.revision !== a.expectedRevision)
           fail(
             "revision_conflict",
@@ -266,7 +338,31 @@ export async function call(
             "Read again and recheck requested changes.",
             { currentRevision: r.revision },
           );
-        if (name === "append_note") {
+        if (name === "delete_recipe") {
+          r.deletedAt = now;
+          changedIds = [r.id];
+        } else if (name === "restore_recipe") {
+          const [past] = await rows(
+            db,
+            "SELECT snapshot FROM revisions WHERE recipeId=? AND revision=?",
+            r.id,
+            a.restoreRevision,
+          );
+          if (!past || past.deletedAt)
+            fail(
+              "not_found",
+              "restoreRevision",
+              "Select a live historical revision.",
+            );
+          r = {
+            ...past,
+            notes: r.notes,
+            slug: r.slug,
+            revision: r.revision,
+            deletedAt: null,
+          };
+          changedIds = [r.id];
+        } else if (name === "append_note") {
           noteId = crypto.randomUUID();
           r.notes.push({
             id: noteId,
@@ -277,10 +373,23 @@ export async function call(
             revision: r.revision + 1,
           });
           changedIds = [noteId];
-        } else changedIds = edit(r, a.changes, warnings);
+        } else {
+          changedIds = edit(r, a.changes, warnings);
+          if (before && before.title !== r.title) {
+            r.aliases = [...new Set([...(r.aliases || []), before.title])];
+            const others = await rows(db, latest + " AND recipeId<>?", r.id);
+            const other = others.find((o) => key(o.title) === key(r.title));
+            if (other)
+              fail("possible_duplicate", "title", "Title is in use.", {
+                recipeId: other.id,
+              });
+          }
+        }
         r.revision++;
         r.updatedAt = now;
       }
+      if (r.photos?.some((photo) => !Object.hasOwn(photos, photo.path)))
+        fail("validation_error", "photos", "Select a bundled photo asset.");
       validateRecord(r);
       const result = {
         receipt: {
@@ -295,7 +404,7 @@ export async function call(
         status: "ok",
         recipeId: r.id,
         revision: r.revision,
-        url: url(r.id),
+        url: url(r),
         warnings,
         changedIds,
         ...(noteId ? { noteId } : {}),
@@ -322,7 +431,11 @@ export async function call(
           JSON.stringify(result),
           seq,
         );
-      if ((await stmt.run()).meta.changes === 1) return result;
+      const [commit] = await db.batch([
+        stmt,
+        indexStatement(db, r, seq + 1, hash),
+      ]);
+      if (commit.meta.changes === 1) return result;
     }
     return {
       status: "retryable_error",

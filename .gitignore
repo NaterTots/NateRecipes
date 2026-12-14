@@ -3,3 +3,6 @@
 *.db
 *.env
 /private-backups/
+
+/artifacts/
+/.wrangler/

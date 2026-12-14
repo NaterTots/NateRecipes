@@ -26,3 +26,17 @@ For local recovery use Node 22.23.3 in site. Run node test.mjs. For a trusted lo
 ## Repeat the Phase 1 fixture restore check
 
 From the repository root with site dependencies installed and Node 22.23.3, run node verify-recovery.mjs "$HOME/NateRecipesBackups/phase1-20261214-160735/synthetic.json" in PowerShell. Expect PASS for both recipe pages. This reads the saved synthetic backup and restores only into memory. Keep backup contents outside Git and chat.
+
+## Phase 2 owner acceptance · synthetic data only
+
+The Phase 1 waiver still applies. No temporary public Site or second account is needed. Keep access limited to yourself. Do not test delete or restore against an original record.
+
+1. On Pixel visit https://nates-recipes.naterworks.chatgpt.site/ in Chrome under the same owner account. Search for Synthetic Pixel 1214. Open the card. Expect 2 tbsp honey, Try chilled. and revision 3. Select 2× and expect 4 tbsp honey. The directions remain unchanged. Reset to 1× and tap Add to grocery list.
+2. In Grocery list add Synthetic Desktop 1214 as well. At 1× each expect 16 pears using the upper range and 1 cup yogurt. Reload and confirm both remain. Uncheck one item. Tap Copy for Google Keep. In Keep start a new checklist and paste into its first item. Expect one row per included item with no headings, bullets or unchecked item. If clipboard access fails, use the selected plain text. Report row count and whether it pasted as distinct items. I cannot observe your installed Keep app.
+3. In a fresh ordinary chat explicitly select Nate's Recipes. Ask “Use list_recipes and get_recipe_version to show the available revisions of Synthetic Pixel 1214. Do not edit anything.” Expect revisions 3, 2 and 1. The plugin now exposes nine tools. If only five appear, start a fresh chat or reconnect the existing plugin. Report actual tool names and approvals.
+4. On desktop open the recipe and try Print / Save PDF on US Letter, with and without notes. Check the optional note and bold labels on a recipe that includes them. Open https://nates-recipes.naterworks.chatgpt.site/backup as owner. Download privately and select that file in Check a backup. With unchanged data expect two recipes and six revisions. Report only the counts or error, never upload the backup to chat.
+5. Optional native lifecycle exercise with a new disposable record only. Ask “Create Synthetic Lifecycle 1214 with 1 pear and one step Slice. Rename it Synthetic Lifecycle Renamed 1214. Read its first version and show the current ID and URL.” Expect a stable link. After confirming the exact disposable ID, ask separately for soft deletion at revision 2, then for restore from revision 1 using expected revision 3. Expect one record at revision 4. Do not approve any operation naming another target.
+
+### Recovery
+
+The download contains private audit data. Store it outside source control. From site/ with Node 22.23.3 run node restore.mjs "FULL_BACKUP_PATH" for validation and an in-memory rehearsal. To recover in isolation run node restore.mjs "FULL_BACKUP_PATH" "NEW_DIRECTORY_OUTSIDE_GIT". The directory must not exist. Expect Restore reconciled, recipes.sqlite and photos/. Checksums detect corruption. Use only backups you trust. The browser validates uploads without writing. No remote overwrite or legacy import is enabled.

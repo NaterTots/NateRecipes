@@ -1,4 +1,4 @@
-﻿import { z } from "zod/v4";
+import { z } from "zod/v4";
 const text = z.string().trim().min(1).max(4000),
   title = text.max(200),
   id = title.regex(/^[a-zA-Z0-9_:-]+$/);
@@ -76,6 +76,9 @@ const recipe = z.strictObject({
   ingredientGroups: z.array(ingredients).min(1).max(15),
   instructionGroups: z.array(instructions).min(1).max(15),
 });
+const metadata = recipe
+  .omit({ ingredientGroups: true, instructionGroups: true })
+  .partial();
 const change = z.discriminatedUnion("op", [
   z.strictObject({
     op: z.literal("append_ingredient_group"),
@@ -101,6 +104,43 @@ const change = z.discriminatedUnion("op", [
   z.strictObject({ op: z.literal("replace_step"), stepId: id, text }),
   z.strictObject({ op: z.literal("set_times"), times }),
   z.strictObject({ op: z.literal("append_tag"), tag: title }),
+  z.strictObject({ op: z.literal("set_metadata"), fields: metadata }),
+  z.strictObject({
+    op: z.literal("clear_metadata"),
+    fields: z
+      .array(
+        z.enum([
+          "subtitle",
+          "sourceUrl",
+          "attribution",
+          "yield",
+          "times",
+          "originalTimes",
+          "makeAhead",
+          "photos",
+        ]),
+      )
+      .min(1)
+      .max(8),
+  }),
+  z.strictObject({ op: z.literal("remove_ingredient"), ingredientId: id }),
+  z.strictObject({ op: z.literal("remove_step"), stepId: id }),
+  z.strictObject({ op: z.literal("remove_group"), groupId: id }),
+  z.strictObject({
+    op: z.literal("move_group"),
+    groupId: id,
+    position: z.number().int().nonnegative(),
+  }),
+  z.strictObject({
+    op: z.literal("rename_group"),
+    groupId: id,
+    heading: title,
+  }),
+  z.strictObject({ op: z.literal("set_step_lead"), stepId: id, lead: title }),
+  z.strictObject({
+    op: z.literal("append_instruction_group"),
+    group: instructions,
+  }),
 ]);
 const target = {
   requestId: id,
@@ -127,6 +167,21 @@ export const inputs = {
     changes: z.array(change).min(1).max(20),
   }),
   append_note: z.strictObject({ ...target, text, type: title.optional() }),
+  list_recipes: z.strictObject({
+    cursor: z.number().int().nonnegative().optional(),
+    limit: z.number().int().min(1).max(20).optional(),
+    deleted: z.boolean().optional(),
+  }),
+  get_recipe_version: z.strictObject({
+    recipeId: id,
+    revision: z.number().int().positive().optional(),
+    beforeRevision: z.number().int().positive().optional(),
+  }),
+  delete_recipe: z.strictObject(target),
+  restore_recipe: z.strictObject({
+    ...target,
+    restoreRevision: z.number().int().positive(),
+  }),
 };
 export const tools = Object.entries(inputs).map(([name, schema], i) => ({
   name,
@@ -139,13 +194,17 @@ export const tools = Object.entries(inputs).map(([name, schema], i) => ({
       "Create from supplied content. Set intentionalVariant only for an explicitly requested copy. Preserve lines and attribution. Never use to retry an edit.",
       "Edit only requested fields by stable ID. On conflict reread and confirm intent.",
       "Append one dated cooking note without replacing recipe content.",
+      "List active recipes by page or use deleted=true to locate soft-deleted IDs.",
+      "List revisions newest first or read one exact revision, including deleted records.",
+      "Soft-delete only after explicit user intent and confirmation of exact ID and revision.",
+      "Restore a specified live revision as a new revision, preserving all notes. Require explicit intent.",
     ][i] +
-    (i >= 2
+    ([2, 3, 4, 7, 8].includes(i)
       ? " Generate a unique requestId and reuse it for identical retries."
       : ""),
   annotations: {
-    readOnlyHint: i < 2,
-    destructiveHint: i === 3,
+    readOnlyHint: [0, 1, 5, 6].includes(i),
+    destructiveHint: [3, 7, 8].includes(i),
     idempotentHint: true,
     openWorldHint: false,
   },
@@ -188,6 +247,14 @@ const units: Record<string, string> = {
   g: "g",
   kg: "kg",
   ml: "ml",
+  can: "can",
+  cans: "can",
+  bag: "bag",
+  bags: "bag",
+  package: "package",
+  packages: "package",
+  cloves: "clove",
+  clove: "clove",
 };
 function rational(s: string, path: string) {
   const [a, b] = s.split("/"),
@@ -274,6 +341,12 @@ export function normalize(
     .match(
       /^\(?(\d+(?:\.\d+)?)\s*[- ]?\s*(oz|ounce[s]?|g|ml|lb)\)?\s+(cans?|packages?|boxes|bags?)\b/i,
     );
+  const trailingPack = line
+    .slice(match?.[0].length ?? 0)
+    .trim()
+    .match(
+      /^(?:cans?|bags?|packages?|boxes)\s*\(([\d./– -]+\s*(?:oz|ounce[s]?|lb|ml|g))\)/i,
+    );
   if (raw && !provided) warnings.push(field + " ignored unreadable hint");
   return {
     ...i,
@@ -283,7 +356,10 @@ export function normalize(
       canonicalName: i.canonicalName,
       aisle: i.aisle,
     },
-    packageSize: i.packageSize ?? (pack ? pack[1] + " " + pack[2] : undefined),
+    packageSize:
+      i.packageSize ??
+      (i.qualifier ? undefined : trailingPack?.[1]) ??
+      (pack ? pack[1] + " " + pack[2] : undefined),
     line: i.line,
     quantity: upper ? { min: amount, max: upper } : amount,
     unit: pack
@@ -401,6 +477,68 @@ export function edit(
       return id;
     };
     switch (c.op) {
+      case "set_metadata":
+        Object.assign(r, c.fields);
+        changed.add(r.id);
+        break;
+      case "clear_metadata":
+        for (const field of c.fields) delete r[field];
+        changed.add(r.id);
+        break;
+      case "append_instruction_group":
+        r.instructionGroups.push({
+          id: uid(),
+          heading: c.group.heading,
+          steps: c.group.steps.map((step) => ({
+            id: uid(),
+            ...(typeof step === "string" ? { text: step } : step),
+          })),
+        });
+        break;
+      case "set_step_lead":
+        Object.assign(
+          find(
+            r.instructionGroups.flatMap((g) => g.steps),
+            c.stepId,
+          ),
+          { lead: c.lead },
+        );
+        break;
+      case "remove_ingredient":
+        find(
+          r.ingredientGroups.flatMap((g) => g.ingredients),
+          c.ingredientId,
+        );
+        for (const g of r.ingredientGroups)
+          g.ingredients = g.ingredients.filter((v) => v.id !== c.ingredientId);
+        break;
+      case "remove_step":
+        find(
+          r.instructionGroups.flatMap((g) => g.steps),
+          c.stepId,
+        );
+        for (const g of r.instructionGroups)
+          g.steps = g.steps.filter((v) => v.id !== c.stepId);
+        break;
+      case "move_group":
+      case "rename_group":
+      case "remove_group": {
+        const groups: { id: string; heading: string }[] =
+          r.ingredientGroups.some((g) => g.id === c.groupId)
+            ? r.ingredientGroups
+            : r.instructionGroups;
+        const group = find(groups, c.groupId);
+        if (c.op === "rename_group") group.heading = c.heading;
+        else {
+          groups.splice(groups.indexOf(group), 1);
+          if (c.op === "move_group") {
+            if (c.position > groups.length)
+              fail("validation_error", path, "Position is zero based.");
+            groups.splice(c.position, 0, group);
+          }
+        }
+        break;
+      }
       case "append_ingredient_group":
         r.ingredientGroups.push({
           ...c.group,

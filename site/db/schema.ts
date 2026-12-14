@@ -3,6 +3,7 @@ import {
   integer,
   text,
   uniqueIndex,
+  index,
 } from "drizzle-orm/sqlite-core";
 // One immutable row commits a snapshot, audit identity and receipt together.
 export const revisions = sqliteTable(
@@ -31,3 +32,21 @@ export const archives = sqliteTable("archives", {
   destinationRevision: integer(),
   raw: text().notNull(),
 });
+
+export const pantry = sqliteTable("pantry", {
+  revision: integer().primaryKey(),
+  items: text().notNull(),
+  at: text().notNull(),
+});
+export const products = sqliteTable(
+  "products",
+  {
+    seq: integer().notNull(),
+    canonical: text().notNull(),
+    form: text().notNull(),
+  },
+  (t) => [
+    uniqueIndex("by_revision").on(t.seq, t.canonical, t.form),
+    index("by_product").on(t.canonical, t.form, t.seq),
+  ],
+);

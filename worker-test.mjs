@@ -1,4 +1,4 @@
-﻿import { Miniflare } from "./site/node_modules/miniflare/dist/src/index.js";
+import { Miniflare } from "./site/node_modules/miniflare/dist/src/index.js";
 import { readFileSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
 import { digest } from "./site/app/mcp/service.ts";
@@ -20,17 +20,19 @@ const mf = new Miniflare({
 });
 try {
   const db = await mf.getD1Database("DB");
-  for (const sql of readFileSync(
-    "drizzle/0000_certain_network.sql",
-    "utf8",
-  ).split("--> statement-breakpoint"))
-    await db.prepare(sql.trim()).run();
+  for (const file of readdirSync("drizzle")
+    .filter((f) => f.endsWith(".sql"))
+    .sort())
+    for (const sql of readFileSync("drizzle/" + file, "utf8").split(
+      "--> statement-breakpoint",
+    ))
+      await db.prepare(sql.trim()).run();
   const fetchPage = async (path = "/") => {
     const res = await mf.dispatchFetch("https://example.invalid" + path);
     assert.equal(res.status, 200);
     return res.text();
   };
-  assert.match(await fetchPage(), /Recipe box/);
+  assert.match(await fetchPage(), /Nate’s Recipes/);
   const recipe = {
     title: "Synthetic pears",
     ingredientGroups: [
@@ -61,7 +63,7 @@ try {
   }
   assert.equal(
     (await rpc("other@example.invalid", "tools/list")).tools.length,
-    5,
+    9,
   );
   assert.equal(
     (await rpc("other@example.invalid")).structuredContent.status,
@@ -74,8 +76,56 @@ try {
   );
   const saved = (await rpc("owner@example.invalid")).structuredContent;
   assert.equal(saved.status, "ok");
-  const html = await fetchPage("/?recipe=" + saved.recipeId);
+  const html = await fetchPage(new URL(saved.url).pathname);
   assert.match(html, /Synthetic pears/);
+  const owner = {
+    "oai-authenticated-user-id": "test",
+    "oai-authenticated-user-email": "owner@example.invalid",
+  };
+  const url = "https://example.invalid";
+  assert.equal((await mf.dispatchFetch(url + "/export")).status, 403);
+  const pantry = {
+    method: "POST",
+    headers: {
+      ...owner,
+      origin: url,
+      "content-type": "application/json",
+      "x-recipe-action": "pantry",
+    },
+    body: JSON.stringify({ baseRevision: 1, add: ["pear"], remove: [] }),
+  };
+  assert.equal(
+    (
+      await mf.dispatchFetch(url + "/api/pantry", {
+        ...pantry,
+        headers: { ...pantry.headers, origin: "https://foreign.invalid" },
+      })
+    ).status,
+    403,
+  );
+  assert.equal(
+    (await mf.dispatchFetch(url + "/api/pantry", pantry)).status,
+    200,
+  );
+  const exported = await mf.dispatchFetch(url + "/export", { headers: owner });
+  assert.equal(exported.status, 200);
+  const bundle = await exported.json();
+  assert.equal(bundle.manifest.revisions, 1);
+  assert.equal(bundle.manifest.pantry, 1);
+  assert.equal(
+    (
+      await mf.dispatchFetch(url + "/api/backup/validate", {
+        method: "POST",
+        headers: { ...pantry.headers, "x-recipe-action": "validate" },
+        body: JSON.stringify(bundle),
+      })
+    ).status,
+    200,
+  );
+  assert.equal(
+    (await mf.dispatchFetch(url + "/api/search?ingredients=pears")).status,
+    200,
+  );
   assert.doesNotMatch(html, /private-test|rawHints|owner@example/);
   console.log(
     "PASS built Worker anonymous list and detail, discovery, simulated non-owner denied, owner write, public DTO",

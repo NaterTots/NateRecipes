@@ -8,6 +8,13 @@
       "when": 1797280177465,
       "tag": "0000_certain_network",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797284903076,
+      "tag": "0001_dry_micromax",
+      "breakpoints": true
     }
   ]
 }
