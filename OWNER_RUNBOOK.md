@@ -22,3 +22,7 @@ Report date, device, version, model, actual tools, approvals, IDs and revisions.
 Keep production owner-only. Before public release use a controlled disposable audience and independent non-owner. Verify anonymous display-only reads, denial of each mutation by non-owner and anonymous callers, identity header sanitization and cross-origin rejection. Compare revisions before and after. Stop if a forged identity reaches the service. Public testing remains pending.
 
 For local recovery use Node 22.23.3 in site. Run node test.mjs. For a trusted local database run node storage.mjs export DB_PATH NEW_BACKUP_PATH then node storage.mjs restore NEW_DB_PATH BACKUP_PATH with absolute paths outside Git. Restore refuses existing destinations. Site source export excludes database contents. No remote restoration or migration is authorized.
+
+## Repeat the Phase 1 fixture restore check
+
+From the repository root with site dependencies installed and Node 22.23.3, run node verify-recovery.mjs "$HOME/NateRecipesBackups/phase1-20261214-160735/synthetic.json" in PowerShell. Expect PASS for both recipe pages. This reads the saved synthetic backup and restores only into memory. Keep backup contents outside Git and chat.

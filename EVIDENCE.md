@@ -62,3 +62,7 @@ Owner reported all six checks passed across desktop and Android (exact note repl
 Owner confirmed fresh-chat retrieval after reopening ChatGPT and automatic production plugin selection without @ on desktop and Android. All six device steps passed on both platforms. These read-only interactions are owner-reported. The mutation ledger cannot identify plugin selection or approval prompts.
 
 Follow-up hosted inspection found six revisions total. Both recipes remain at revision 3 with 2 tbsp honey, one "Try chilled." note and no tags. The Site still lists one allowed user and zero external visitors. Hosted public access, independent non-owner authorization and hosted recovery remain open.
+
+## Hosted synthetic recovery / 2026-12-14 / PASS to local SQLite
+
+Two complete paginated Sites DB reads agreed. Saved the format 1 backup outside Git at ~/NateRecipesBackups/phase1-20261214-160735/synthetic.json. SHA-256 24C0936F7BE26ACE8A1A2C9940EB151A53C1D7DDE4E58965FE6B0D8F9C2487E5. Node 22 restored all six revision rows and zero archives into an empty in-memory database. All rows matched, integrity and foreign key checks passed, all receipts matched, both detail projections returned revision 3 with one note and 2 tbsp honey. No hosted writes. This small static fixture check does not establish transactional backup for an active collection or a hosted restore.
