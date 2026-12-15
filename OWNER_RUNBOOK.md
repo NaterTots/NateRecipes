@@ -1,6 +1,6 @@
 # Owner runbook - Phase 3 complete
 
-Production is live at https://nates-recipes.naterworks.chatgpt.site. The Site allows public reads and restricts writes to the verified owner account. The legacy Worker remains available and unchanged. Phase 4 cutover and retirement are not approved.
+Production is live at https://recipes.naterworks.chatgpt.site. The Site allows public reads and restricts writes to the verified owner account. The legacy Worker remains available and unchanged. Phase 4 cutover and retirement are not approved.
 
 ## Connect and verify the plugin
 

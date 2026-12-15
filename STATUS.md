@@ -1,6 +1,6 @@
 # Phase 3 complete · 2026-12-15
 
-Production Site: [Nate’s Recipes](https://nates-recipes.naterworks.chatgpt.site) · plugin **Nate’s Recipes** · slug `nates-recipes`.
+Production Site: [Nate’s Recipes](https://recipes.naterworks.chatgpt.site) · plugin **Nate’s Recipes** · slug `nates-recipes`.
 
 The legacy recipe set has been imported into the permanent Site. The Site is public for reads; recipe mutations remain limited to the verified owner account. The old Cloudflare Worker and both reference repositories remain intact. No Phase 4 work has started.
 
@@ -19,7 +19,7 @@ The legacy recipe set has been imported into the permanent Site. The Site is pub
 
 The final bundle SHA-256 is `b0390414c6b90cf0639c87cd037c43b261978f5b9e5c58fc5f6acd625329bf28`. The original SQL export SHA-256 is `66bfe69d70c6fbe50d2f95cb09bd33c4d810e7e0814ae6a885c79492ad1b4e54`. See [MIGRATION_REPORT.md](MIGRATION_REPORT.md), [PARITY_MATRIX.md](PARITY_MATRIX.md), [EVIDENCE.md](EVIDENCE.md) and [OWNER_RUNBOOK.md](OWNER_RUNBOOK.md).
 
-Deployed Site source commit: `08ee28243a0ea2819535255aa9292fba20227336`, verified against the saved Sites version and successful deployment. The GitHub `site/` subtree hash is recorded in EVIDENCE.md and matches the deployed Site repository tree; subsequent root commits updated only documentation.
+Deployed Site source commit: `fd087d30bb1da7b40bf8499633ad985f18db8b49`; saved version `appgprj_6b20514715fc8191831979654d9049ad~appgver_abc84493dc548191909d4fba1c9ac719`; deployment `appgdep_6b21780c3ba881918f48233bf27c39d3` succeeded with MCP enabled. Source tree `1b0c6c6316b8b5de163f8fc2b483281a2b483bee` matches the deployed Site repository tree.
 
 ## Phase 3 approval gate
 

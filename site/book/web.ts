@@ -56,6 +56,17 @@ async function lookup(db: D1Database, id: string): Promise<Recipe | undefined> {
     const r = await lookup(db, old);
     if (r && link(r) === "/recipes/" + id) return r;
   }
+  // Some imported records use their stable ID as the stored slug. `link()`
+  // derives a title-based URL for those records, so resolve that canonical
+  // URL after the direct ID, slug, alias, and legacy-ID lookups miss.
+  const candidates = await db
+    .prepare("SELECT snapshot FROM (" + current + ") ORDER BY seq DESC LIMIT 2001")
+    .all<{ snapshot: string }>();
+  if (candidates.results.length > 2000) return undefined;
+  for (const candidate of candidates.results) {
+    const recipe = JSON.parse(candidate.snapshot) as Recipe;
+    if (link(recipe) === "/recipes/" + id) return recipe;
+  }
 }
 async function route(req: Request, db: D1Database, owner: Owner) {
   const u = new URL(req.url),

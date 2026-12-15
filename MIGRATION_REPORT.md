@@ -37,7 +37,7 @@ The Site audience is now public for reads. Unauthenticated `GET /api/search` ret
 
 The temporary `MIGRATION_TOKEN_HASH` setting was removed (environment revision 9), and `/api/backup/restore` plus the one-time migration authorization logic were deleted from the final deployed source. The temporary importer helper was also removed from the Site repository. No recipe payload or SQL export is committed.
 
-Final Site source: commit `08ee28243a0ea2819535255aa9292fba20227336`; saved Site version `appgprj_6b20514715fc8191831979654d9049ad~appgver_0e74c189eb3081919600088327fbebe3`; successful deployment `appgdep_6b20b59fa0b88191bd4113ba3a7beeba`; URL `https://nates-recipes.naterworks.chatgpt.site`. Sites version metadata confirms the deployed source commit. The GitHub root commit and matching `site/` tree are recorded in EVIDENCE.md.
+Phase 3 import release source: commit `08ee28243a0ea2819535255aa9292fba20227336`; saved version `appgprj_6b20514715fc8191831979654d9049ad~appgver_0e74c189eb3081919600088327fbebe3`; deployment `appgdep_6b20b59fa0b88191bd4113ba3a7beeba`. The later URL correction and current deployment are recorded in STATUS.md and EVIDENCE.md.
 
 ## Remaining owner check and scope boundary
 

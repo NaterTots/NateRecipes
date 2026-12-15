@@ -50,6 +50,19 @@ const create = async (title, canonicalName, form) => {
 const a = await create("Raw roast", "beef roast", "raw"),
   b = await create("Leftovers", "roast beef", "cooked leftover");
 await create("Seasoning", "roast beef seasoning", "");
+const fallbackSlug = await create("Imported ID slug", "onion", "");
+await db
+  .prepare(
+    "UPDATE revisions SET snapshot=json_set(snapshot,'$.slug',json_extract(snapshot,'$.id')) WHERE recipeId=?",
+  )
+  .bind(fallbackSlug.recipeId)
+  .run();
+const fallbackRecord = await json("/api/recipes/" + fallbackSlug.recipeId);
+assert.equal(
+  (await get(new URL(fallbackRecord.url).pathname)).status,
+  200,
+  "generated canonical URL resolves when stored slug equals recipe ID",
+);
 assert.equal((await json("/api/search?ingredients=nutmeg")).results.length, 0);
 assert.equal(
   (await json("/api/search?ingredients=chuck%20roast")).results[0].id,

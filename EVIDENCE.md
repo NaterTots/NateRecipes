@@ -124,3 +124,13 @@ PASS: Phase 1 `test.mjs`, Phase 2 `phase2.mjs`, TypeScript no-emit, Vinext build
 OWNER CHECK: In ordinary fresh ChatGPT conversations, select the production **Nate's Recipes** plugin and verify read-only discovery/retrieval on desktop and Android. This authoring session exposes Sandbox tools and cannot provide that account-level plugin observation. Do not repeat synthetic writes against imported recipes. Phase 4 cutover and retirement remain unapproved.
 
 At the source verification commit, the GitHub root was `03862140b85542662d61b6a2f459173e42359f7a`. The `site/` subtree is `2b12937334cc8176b79917bfdfe12f51e3668626`, identical to the deployed Site repository tree at source commit `08ee28243a0ea2819535255aa9292fba20227336`. The remote branch `main` was verified at that commit; later root commits changed documentation only and left the `site/` subtree unchanged.
+
+## Site URL change and recipe route fix / 2026-12-15
+
+The Site URL was changed to `https://recipes.naterworks.chatgpt.site`. The published Site metadata and plugin MCP OAuth resource now use `https://recipes.naterworks.chatgpt.site/mcp`. The Site was republished at the existing source, preserving the public-read and owner-only-write boundary.
+
+A report that Honey-Berbere Carrots returned 404 exposed a canonical route bug: imported recipes whose stored slug equals their stable ID receive a generated title-plus-ID URL, but route lookup previously resolved only IDs, stored slugs, aliases and UUID-style legacy paths. Lookup now checks the generated canonical paths across at most 2,000 current recipes. Added a regression fixture for the imported ID-slug shape.
+
+PASS: `test.mjs`, `phase2.mjs` including the canonical URL regression, `scripts/book.mjs`, TypeScript `--noEmit`, and Vinext production build. After deploy, `GET /recipes/honey-berbere-carrots-honey-berbere-carrots` returned HTTP 200 and rendered the expected title; `/api/recipes/honey-berbere-carrots` returned the expected title and canonical URL.
+
+Current Site source commit `fd087d30bb1da7b40bf8499633ad985f18db8b49`; saved version `appgprj_6b20514715fc8191831979654d9049ad~appgver_abc84493dc548191909d4fba1c9ac719`; successful deployment `appgdep_6b21780c3ba881918f48233bf27c39d3`; Site source tree `1b0c6c6316b8b5de163f8fc2b483281a2b483bee`. The root GitHub `site/` tree equality is verified in the corresponding source update.
