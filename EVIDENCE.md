@@ -123,4 +123,4 @@ PASS: Phase 1 `test.mjs`, Phase 2 `phase2.mjs`, TypeScript no-emit, Vinext build
 
 OWNER CHECK: In ordinary fresh ChatGPT conversations, select the production **Nate's Recipes** plugin and verify read-only discovery/retrieval on desktop and Android. This authoring session exposes Sandbox tools and cannot provide that account-level plugin observation. Do not repeat synthetic writes against imported recipes. Phase 4 cutover and retirement remain unapproved.
 
-GitHub repository commit, `site/` tree SHA and equality check with deployed Site source are recorded below after root commit.
+Root GitHub repository commit: `334606675d3efd3d6c55eaf6415020cc642564f4`. The `site/` subtree is `2b12937334cc8176b79917bfdfe12f51e3668626`, identical to the deployed Site repository tree at source commit `08ee28243a0ea2819535255aa9292fba20227336`. The GitHub remote branch `main` was verified at the same root commit.
