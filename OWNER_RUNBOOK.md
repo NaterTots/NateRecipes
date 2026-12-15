@@ -12,7 +12,7 @@ On desktop and Android, ask a read-only question such as: "Find [a known importe
 
 The import contains 22 recipes, 27 revisions, 31 archives and one pantry row with 38 items. The bundle SHA-256 is `b0390414c6b90cf0639c87cd037c43b261978f5b9e5c58fc5f6acd625329bf28`. Source SQL and bundle files are kept outside Git in `NateRecipesBackups/phase3-20261214/`. The temporary restore route and its token were removed after import verification.
 
-The final deployed Site source commit is `08ee28243a0ea2819535255aa9292fba20227336`; its successful deployment has MCP enabled. The GitHub root repository contains the matching `site/` tree. See STATUS.md, MIGRATION_REPORT.md, PARITY_MATRIX.md and EVIDENCE.md for reconciliation and test details.
+The current deployed Site source commit is `6cc4f33aa5a07167106f2f5fc1a7fd1471ca0e35`; its successful deployment has MCP enabled. The GitHub root repository contains the matching `site/` tree. See STATUS.md, MIGRATION_REPORT.md, PARITY_MATRIX.md and EVIDENCE.md for reconciliation and test details.
 
 ## Recovery and scope
 

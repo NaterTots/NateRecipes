@@ -3,7 +3,7 @@ import type { Recipe } from "../app/mcp/domain.ts";
 import { layout, recipePage, recipeHTML, groceryPage } from "./render.ts";
 import { esc } from "./model.ts";
 import { pantryChange, updatePantry } from "./pantry.ts";
-import { current, directory, display, link } from "./catalog.ts";
+import { current, directory, display, link, previousSlug } from "./catalog.ts";
 import { exportBook, validateBundle } from "./portable.ts";
 
 const budget = new Map<string, { minute: number; n: number }>();
@@ -65,7 +65,12 @@ async function lookup(db: D1Database, id: string): Promise<Recipe | undefined> {
   if (candidates.results.length > 2000) return undefined;
   for (const candidate of candidates.results) {
     const recipe = JSON.parse(candidate.snapshot) as Recipe;
-    if (link(recipe) === "/recipes/" + id) return recipe;
+    const path = "/recipes/" + id;
+    if (
+      link(recipe) === path ||
+      "/recipes/" + encodeURIComponent(previousSlug(recipe)) === path
+    )
+      return recipe;
   }
 }
 async function route(req: Request, db: D1Database, owner: Owner) {

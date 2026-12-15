@@ -3,14 +3,21 @@ import type { RecordRecipe } from "./model.ts";
 
 export function slug(r: Recipe) {
   if (r.slug && r.slug !== r.id) return r.slug;
-  const stem = r.title
+  const stem = titleSlug(r.title);
+  return stem && stem === r.id ? stem : (stem || "recipe") + "-" + r.id;
+}
+function titleSlug(title: string) {
+  return title
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .slice(0, 64)
     .replace(/^-|-$/g, "");
-  return (stem || "recipe") + "-" + r.id;
+}
+export function previousSlug(r: Recipe) {
+  if (r.slug && r.slug !== r.id) return r.slug;
+  return (titleSlug(r.title) || "recipe") + "-" + r.id;
 }
 export const link = (r: Recipe) => "/recipes/" + encodeURIComponent(slug(r));
 type Item = Recipe["ingredientGroups"][number]["ingredients"][number];

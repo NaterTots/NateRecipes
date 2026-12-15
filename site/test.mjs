@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { clean, adapter, dump } from "./storage.mjs";
 import { call, digest, authorized, publicPage } from "./app/mcp/service.ts";
 import { normalize, tools } from "./app/mcp/domain.ts";
+import { slug } from "./book/catalog.ts";
 const sql = clean(),
   db = adapter(sql);
 import { handle } from "./app/mcp/handler.ts";
@@ -18,6 +19,20 @@ const run = (name, args) =>
 const get = async (recipeId) => (await run("get_recipe", { recipeId })).recipe;
 const hit = (query) => run("search_recipes", { query });
 assert.equal(tools.length, 9);
+assert.equal(
+  slug({
+    id: "honey-berbere-carrots",
+    slug: "honey-berbere-carrots",
+    title: "Honey-Berbere Carrots",
+  }),
+  "honey-berbere-carrots",
+  "migration IDs that already match the title slug should not be duplicated",
+);
+assert.equal(
+  slug({ id: "recipe-uuid", slug: "recipe-uuid", title: "Honey Berbere" }),
+  "honey-berbere-recipe-uuid",
+  "new UUID-backed recipes retain an unambiguous title slug",
+);
 const h = new Headers();
 assert(!(await authorized(h, owner)));
 h.set("oai-authenticated-user-id", "fake");
@@ -85,6 +100,10 @@ assert.equal(
 assert.equal(dump(sql).revisions.length, 0);
 const result = await create("a");
 assert.equal(result.status, "ok");
+assert.equal(
+  result.url,
+  `https://example.invalid/recipes/yogurt-chicken-${result.recipeId}`,
+);
 assert.deepEqual(await create("a"), result);
 assert.equal(
   (await create("a", { title: "Other" })).status,

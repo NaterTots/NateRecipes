@@ -51,11 +51,37 @@ const a = await create("Raw roast", "beef roast", "raw"),
   b = await create("Leftovers", "roast beef", "cooked leftover");
 await create("Seasoning", "roast beef seasoning", "");
 const fallbackSlug = await create("Imported ID slug", "onion", "");
+const migratedId = "imported-id-slug";
 await db
   .prepare(
-    "UPDATE revisions SET snapshot=json_set(snapshot,'$.slug',json_extract(snapshot,'$.id')) WHERE recipeId=?",
+    "UPDATE revisions SET snapshot=json_set(snapshot,'$.id',?,'$.slug',?) WHERE recipeId=?",
   )
-  .bind(fallbackSlug.recipeId)
+  .bind(migratedId, migratedId, fallbackSlug.recipeId)
+  .run();
+const migratedRecord = await json("/api/recipes/" + migratedId);
+assert.equal(
+  new URL(migratedRecord.url).pathname,
+  "/recipes/" + migratedId,
+  "a migrated ID that equals the normalized title uses one slug",
+);
+assert.equal((await get(new URL(migratedRecord.url).pathname)).status, 200);
+const oldDuplicatePath = "/recipes/" + migratedId + "-" + migratedId;
+const oldDuplicateResponse = await get(oldDuplicatePath);
+assert.equal(oldDuplicateResponse.status, 308);
+assert.equal(
+  new URL(oldDuplicateResponse.headers.get("location")).pathname,
+  new URL(migratedRecord.url).pathname,
+  "the former duplicated path redirects to the shorter canonical URL",
+);
+/*
+  Preserve the earlier fallback regression for imported records whose stable
+  IDs do not equal the title slug.
+*/
+await db
+  .prepare(
+    "UPDATE revisions SET snapshot=json_set(snapshot,'$.id',?,'$.slug',?) WHERE recipeId=?",
+  )
+  .bind(fallbackSlug.recipeId, fallbackSlug.recipeId, fallbackSlug.recipeId)
   .run();
 const fallbackRecord = await json("/api/recipes/" + fallbackSlug.recipeId);
 assert.equal(
