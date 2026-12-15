@@ -19,7 +19,7 @@ The legacy recipe set has been imported into the permanent Site. The Site is pub
 
 The final bundle SHA-256 is `b0390414c6b90cf0639c87cd037c43b261978f5b9e5c58fc5f6acd625329bf28`. The original SQL export SHA-256 is `66bfe69d70c6fbe50d2f95cb09bd33c4d810e7e0814ae6a885c79492ad1b4e54`. See [MIGRATION_REPORT.md](MIGRATION_REPORT.md), [PARITY_MATRIX.md](PARITY_MATRIX.md), [EVIDENCE.md](EVIDENCE.md) and [OWNER_RUNBOOK.md](OWNER_RUNBOOK.md).
 
-Deployed Site source commit: `08ee28243a0ea2819535255aa9292fba20227336`, verified against the saved Sites version and successful deployment. The corresponding GitHub repository commit and `site/` tree are recorded in EVIDENCE.md after push.
+Deployed Site source commit: `08ee28243a0ea2819535255aa9292fba20227336`, verified against the saved Sites version and successful deployment. The GitHub `site/` subtree hash is recorded in EVIDENCE.md and matches the deployed Site repository tree; subsequent root commits updated only documentation.
 
 ## Phase 3 approval gate
 
