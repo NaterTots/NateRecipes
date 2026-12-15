@@ -97,3 +97,30 @@ Search API pages contain 20 items up to 2,000 current candidates, eight terms an
 ## Owner acceptance ? Pixel website and grocery flow ? 2026-12-14
 
 Owner confirmed all Pixel steps in the Phase 2 runbook worked, including mobile recipe scaling, grocery selection and Google Keep flow. This is owner-observed device evidence. The specific Keep checklist row count was not reported. Desktop printing, hosted owner backup download and discovery of the four new native tools in an ordinary chat remain open.
+
+## Phase 3 migration complete / 2026-12-15
+
+### Source snapshots and bundle
+
+* Legacy production Git HEAD: `a5d5d36bffc5a521d22f21422e319a211f03520e`; dirty working tree documented in LEGACY_DRIFT.txt. Sandbox Git HEAD: `5ca9957493277bfff7b8ea6066f36569cd427357`, clean. Neither reference repository was written.
+* Read-only legacy SQL export is outside Git at `C:\Users\hodge\NateRecipesBackups\phase3-20261214\legacy.sql`. Size 477,021 bytes, SHA-256 `66bfe69d70c6fbe50d2f95cb09bd33c4d810e7e0814ae6a885c79492ad1b4e54`; SQLite integrity `ok`, foreign-key violations 0.
+* Final portable bundle is outside Git at `C:\Users\hodge\NateRecipesBackups\phase3-20261214\migration-bundle-v2.json`, manifest SHA-256 `b0390414c6b90cf0639c87cd037c43b261978f5b9e5c58fc5f6acd625329bf28`. It contains 22 recipes, 27 revisions, 31 archives and 1 pantry row. Source aliases, receipts and commands are archived as inert rows; old commands were not replayed.
+
+### Live D1 reconciliation
+
+Independent paginated Sites D1 reads found 27 revisions across 22 distinct recipe IDs, 31 archives, one pantry row with 38 items and 457 product index rows. All revision operations are `import`; the synthetic ID is absent. Archive IDs include `legacy-table:aliases`, `legacy-table:receipts`, `legacy-table:commands` and `pantry:1`. The source table archives represent 6 aliases, 28 receipts and 25 commands. The pantry archive records source revision 6, and the live items match it. The legacy source had zero notes and zero photo references/files.
+
+### Final deployed release and access boundary
+
+* Site URL: `https://nates-recipes.naterworks.chatgpt.site`; project `appgprj_6b20514715fc8191831979654d9049ad`; plugin ID `plugin_asdk_app_sites_0505e903fa6081918b706b0fa80778c2`.
+* Final Site source commit `08ee28243a0ea2819535255aa9292fba20227336`; saved version `appgprj_6b20514715fc8191831979654d9049ad~appgver_0e74c189eb3081919600088327fbebe3`; deployment `appgdep_6b20b59fa0b88191bd4113ba3a7beeba` succeeded with MCP enabled and environment revision 9. Sites version metadata confirms that source commit.
+* Site audience is public. The access policy has exactly one owner (`hodge.nate@gmail.com`), no groups and no external visitors. Unauthenticated `GET /api/search` returned HTTP 200 with 20 first-page results. Anonymous `POST /api/pantry` returned HTTP 403. Server-side mutations still require the verified Site user ID, matching owner email and owner digest.
+* `MIGRATION_TOKEN_HASH` is absent from the final environment. The temporary `/api/backup/restore` endpoint and authorization logic were removed. Public reads and anonymous write denial were rechecked after final deployment.
+
+### Regression and owner check
+
+PASS: Phase 1 `test.mjs`, Phase 2 `phase2.mjs`, TypeScript no-emit, Vinext build and Phase 3 checksum/schema rehearsal. The final rehearsal verified 22 recipes, 27 revisions, 31 archives, 457 products and pantry archive equality.
+
+OWNER CHECK: In ordinary fresh ChatGPT conversations, select the production **Nate's Recipes** plugin and verify read-only discovery/retrieval on desktop and Android. This authoring session exposes Sandbox tools and cannot provide that account-level plugin observation. Do not repeat synthetic writes against imported recipes. Phase 4 cutover and retirement remain unapproved.
+
+GitHub repository commit, `site/` tree SHA and equality check with deployed Site source are recorded below after root commit.

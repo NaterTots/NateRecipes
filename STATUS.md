@@ -1,17 +1,26 @@
-﻿# Phase 2 · 2026-12-14 · Private release awaiting owner acceptance
+# Phase 3 complete · 2026-12-15
 
-[Nate’s Recipes](https://nates-recipes.naterworks.chatgpt.site) version 3 is live for the owner. The same personal plugin has nine tools in the release. Both synthetic recipes and all six original revisions are intact. No production data, paid services, public audience or reference-site changes.
+Production Site: [Nate’s Recipes](https://nates-recipes.naterworks.chatgpt.site) · plugin **Nate’s Recipes** · slug `nates-recipes`.
 
-|Checkpoint|Result|
+The legacy recipe set has been imported into the permanent Site. The Site is public for reads; recipe mutations remain limited to the verified owner account. The old Cloudflare Worker and both reference repositories remain intact. No Phase 4 work has started.
+
+| Checkpoint | Result |
 |---|---|
-|Phase 1|Approved to proceed. Owner waived the temporary public Site and independent-account tests.|
-|Legacy comparison, catalog, shopping, lifecycle, safeguards|PASS in local Worker tests and browser comparisons. See PARITY_MATRIX.md for scope and limitations.|
-|Five starter cards, notes, long pagination, two kinds of exclusion|PASS across ten real Chromium PDFs.|
-|Hosted D1 migration, private perimeter and source tree|PASS. The original six hosted revision rows were unchanged.|
-|Live mobile-width Chromium with service access|PASS for search, both recipe details and histories, grocery selection and reload. No owner identity supplied.|
-|Backup rehearsal|PASS for two isolated restores. No hosted data was overwritten.|
-|Physical Pixel Keep, desktop print, hosted owner download and ordinary-chat discovery of the new tools|OWNER CHECK. Follow Phase 2 in OWNER_RUNBOOK.md.|
-|Public anonymous and independent non-owner tests|WAIVED, not executed. This release remains private.|
-|Non-browser filtered HTTP requests|LIMITATION. Python received edge 403 on query URLs. Live Chromium passed. Confirm the desired read experience before cutover.|
+| Phase 1 production foundation | PASS · native MCP tools, persistent D1, stable IDs, targeted mutation, concurrency and duplicate safeguards |
+| Phase 2 catalog and shopping | PASS · search, history, pantry, grocery list, print and portable recovery |
+| Phase 3 source inventory and conversion | PASS · source SQL integrity and foreign keys; checksum-pinned export and deterministic conversion |
+| Phase 3 isolated regression | PASS · 22 recipes, 27 revisions, 31 archives, 457 ingredient index rows; retry and unauthorized restore checks |
+| Live production restore | PASS · 22 recipe IDs, 27 revision rows, 31 archival rows, 1 pantry row, 457 product rows; synthetic records absent |
+| Public read and anonymous write denial | PASS · unauthenticated `/api/search` returned HTTP 200; anonymous pantry mutation returned HTTP 403 |
+| Owner access policy | PASS · public audience; one allowed account, Nate Hodge (`hodge.nate@gmail.com`), no groups or external visitors |
+| Temporary migration path and secret | REMOVED · restore route removed from deployed source; `MIGRATION_TOKEN_HASH` removed from Site environment (revision 9) |
+| Ordinary ChatGPT production-plugin conversations | OWNER CHECK · verify the production plugin in fresh desktop and Android chats; instructions in OWNER_RUNBOOK.md |
+| Legacy deployment | UNCHANGED · remains available; cutover and retirement are not part of this approval |
 
-The production plugin is the authoring path. No old draft links are committed. Do not start Phase 3, migrate data, open access, change either existing deployment or decommission anything without explicit approval. Next prompt after device checks — “Reconcile these Phase 2 results and report remaining parity gaps. Stay in Phase 2.”
+The final bundle SHA-256 is `b0390414c6b90cf0639c87cd037c43b261978f5b9e5c58fc5f6acd625329bf28`. The original SQL export SHA-256 is `66bfe69d70c6fbe50d2f95cb09bd33c4d810e7e0814ae6a885c79492ad1b4e54`. See [MIGRATION_REPORT.md](MIGRATION_REPORT.md), [PARITY_MATRIX.md](PARITY_MATRIX.md), [EVIDENCE.md](EVIDENCE.md) and [OWNER_RUNBOOK.md](OWNER_RUNBOOK.md).
+
+Deployed Site source commit: `08ee28243a0ea2819535255aa9292fba20227336`, verified against the saved Sites version and successful deployment. The corresponding GitHub repository commit and `site/` tree are recorded in EVIDENCE.md after push.
+
+## Phase 3 approval gate
+
+Owner verification remains: connect **Nate’s Recipes** in ChatGPT, then run read-only discovery and retrieval from ordinary desktop and Android conversations. Report any missing tool, wrong recipe count or access failure. Do not repeat synthetic writes, import the legacy data again, change the legacy Worker or begin cutover/decommissioning without a new approval.

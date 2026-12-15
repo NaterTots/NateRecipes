@@ -1,4 +1,4 @@
-import { authorized, type Owner } from "../app/mcp/service.ts";
+﻿import { authorized, type Owner } from "../app/mcp/service.ts";
 import type { Recipe } from "../app/mcp/domain.ts";
 import { layout, recipePage, recipeHTML, groceryPage } from "./render.ts";
 import { esc } from "./model.ts";
@@ -66,7 +66,7 @@ async function route(req: Request, db: D1Database, owner: Owner) {
   const isOwner = await authorized(req.headers, owner);
   if (req.method === "POST") {
     if (!["/api/pantry", "/api/backup/validate"].includes(p))
-      return error("Use Nate’s Recipes in ChatGPT. No draft was saved.", 410);
+      return error("Use Nateâ€™s Recipes in ChatGPT. No draft was saved.", 410);
     if (
       !isOwner ||
       req.headers.get("origin") !== u.origin ||
@@ -138,7 +138,7 @@ async function route(req: Request, db: D1Database, owner: Owner) {
     return html(
       layout(
         "Saving recipes",
-        `<h1>Save from ChatGPT</h1><p>Old draft links no longer save recipes. Nothing was imported or changed.</p><p>Open the original conversation, select Nate’s Recipes and ask it to search for the recipe before saving. Check the receipt for the recipe link.</p><a href="/">Browse recipes</a>`,
+        `<h1>Save from ChatGPT</h1><p>Old draft links no longer save recipes. Nothing was imported or changed.</p><p>Open the original conversation, select Nateâ€™s Recipes and ask it to search for the recipe before saving. Check the receipt for the recipe link.</p><a href="/">Browse recipes</a>`,
       ),
     );
   const match = p.match(/^\/(api\/recipes|recipes|history)\/([^/]{1,600})$/);
@@ -187,11 +187,11 @@ async function route(req: Request, db: D1Database, owner: Owner) {
       return html(
         layout(
           "Revision history",
-          `<a href="${link(rec)}">Back to recipe</a><h1>${esc(rec.title)} · history</h1><p>Restoring in ChatGPT creates a new revision and keeps the notes.</p>${versions
+          `<a href="${link(rec)}">Back to recipe</a><h1>${esc(rec.title)} Â· history</h1><p>Restoring in ChatGPT creates a new revision and keeps the notes.</p>${versions
             .slice(0, 10)
             .map(
               (v) =>
-                `<details><summary>Revision ${v.revision} · ${esc(v.updatedAt.slice(0, 10))}</summary>${v.deletedAt ? "Deleted" : recipeHTML(display(v, u.origin).recipe)}</details>`,
+                `<details><summary>Revision ${v.revision} Â· ${esc(v.updatedAt.slice(0, 10))}</summary>${v.deletedAt ? "Deleted" : recipeHTML(display(v, u.origin).recipe)}</details>`,
             )
             .join(
               "",
@@ -271,3 +271,7 @@ export async function serve(req: Request, db: D1Database, owner: Owner) {
     headers,
   });
 }
+
+
+
+

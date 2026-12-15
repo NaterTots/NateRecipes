@@ -17,7 +17,7 @@ The baseline is the deployed Worker plus the working tree where it differs from 
 |auth.ts, handoff.ts, encoder.js, instructions.ts, OAuth, session, review and commit|Replaced for routine operations by Sites identity and five native tools|No draft links, OAuth data, sessions or pending command imports. Preserve original links for later cutover planning|
 |wrangler.jsonc DB, assets, READ_LIMIT, WRITE_LIMIT, cachedRoute|New Sites DB, no shared bindings. Mutation limit and bounded inputs|Measure hosted usage, read throttling and cache behavior before public traffic|
 
-A future importer must scope deterministic child IDs by legacy ID and original structural path, preserve those IDs across revisions, keep original timestamps and note lineage, and archive unmapped fields under a versioned key. No import has run.
+The Phase 3 importer uses deterministic child IDs scoped by legacy recipe ID and original structural path, preserves IDs, timestamps and revision lineage, and archives each source revision. The Phase 3 section below supersedes the earlier pre-import notes.
 
 ## Phase 2 implementation map · 2026-12-14
 
@@ -48,4 +48,21 @@ The rows above capture Phase 1. This table tracks the Phase 2 work against the a
 |Backup and asset handling|book/portable.ts, scripts/book.mjs, storage.mjs, restore.mjs, /backup, /export and /api/backup/validate. Owner-only download and dry-run upload, explicit isolated import. Compiled static photo inventory. Derived product index rebuilt.|PASS local Worker export, owner and anonymous checks, checksum corruption, restore and existing destination refusal. Owner download on hosted account pending.|
 |Operations|Private no-store, X-Robots-Tag, same-origin content policy, /robots.txt, per-isolate read budget, global recipe write budget, additive migrations and atomic D1 batch.|PASS deployed private negative tests, migration and six-row comparison. Public audience and independent account tests waived by owner. No hosted rate guarantee across isolates.|
 
-The existing Sandbox and Cloudflare site remain in service. No Cloudflare account exports, end-user recipe transfers or changes to the legacy deployments were made. The starter cards were read offline for regression only. Phase 3 is not authorized.
+The existing Sandbox and Cloudflare legacy Site remain in service. No reference repository or legacy deployment was changed. The starter cards were used only for regression. Phase 3 migration is complete; Phase 4 cutover and retirement remain unapproved.
+
+## Phase 3 migration parity · 2026-12-15
+
+|Legacy model / behavior|Imported representation|Reconciliation|
+|---|---|---|
+|Recipe and revision IDs, slugs, created/updated timestamps, ordered ingredients and steps|Stable source recipe IDs/slugs, deterministic child IDs, immutable snapshots and import receipts|22 recipe IDs, 27 revisions; no synthetic IDs remain|
+|Unknown source revision fields and history|One versioned raw archive per source revision|27 archives matched source revision count|
+|Collections and member ordering|Per-recipe collection membership with ID, title and position|1 collection, 5 members represented|
+|Ingredient amounts, ranges, units, canonical names, forms, preparation, pantry, store hints and aisles|Exact rational quantities, original display lines and structured metadata; product index per revision|454 source ingredient rows; 457 indexed rows across histories|
+|Ingredient alias table|Production alias set plus an inert source-table archive|All 6 aliases match the deployed normalization list|
+|Receipts and commands|Archived as inert source-table rows; commands were never replayed|28 receipt rows and 25 command rows archived|
+|Pantry and provenance|38-item active pantry plus a source-revision archive|Destination revision 2; source revision 6 retained; active items match archive|
+|Notes and photo assets|No source notes or photo references/files existed|0 notes, 0 photos; no placeholders added|
+|Public read / owner-only mutation|Public Site policy; server-side owner identity and actor-digest check remains on all mutators|Anonymous search HTTP 200; anonymous pantry mutation HTTP 403; one owner, zero groups/visitors|
+|Migration path|Checksum-pinned import route removed; runtime secret deleted after restore|No permanent bulk restore endpoint; existing owner backup/validation remains|
+
+The final bundle manifest SHA-256 is `b0390414c6b90cf0639c87cd037c43b261978f5b9e5c58fc5f6acd625329bf28`. See MIGRATION_REPORT.md for export identity, live database reconciliation and deployment/source evidence. Owner read-only checks of the production plugin in ordinary desktop and Android conversations remain open.

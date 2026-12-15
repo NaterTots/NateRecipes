@@ -1,6 +1,12 @@
-# Owner runbook · Phase 1 only
+# Owner runbook · Phase 3 complete
 
-Keep the Site private. Use only made-up recipes and the same Plus account.
+The Phase 3 legacy import is complete. Production now contains the owner's imported recipes. The Site is publicly readable; writes are restricted to the verified owner account. Do not repeat the synthetic create/update/delete exercises below against production data.
+
+## Verify the production plugin
+
+On desktop or Android, open ChatGPT under the owner account. In Settings → Plugins, find **Nate's Recipes** and connect it if needed. In a fresh ordinary chat, choose the plugin from the `@` or `+` menu, then ask it to find and read a known imported recipe. Confirm the title, stable recipe ID, current revision and canonical recipe URL. Use a read-only request. Labels can vary by app version. See [OpenAI's ChatGPT app guide](https://help.openai.com/en/articles/20001494-connecting-and-managing-app-accounts-in-chatgpt).
+
+The site URL is https://nates-recipes.naterworks.chatgpt.site. Public access allows recipe reads. The app verifies the configured owner account for every write.
 
 On desktop open https://chatgpt.com/ → Plugins → Personal → Created by you → **Nate's Recipes**. Choose Install plugin and Connect if offered. If already installed, look under Installed. Start a new ordinary chat. Type @ and choose the exact production name without Sandbox. If missing, reload and check the account. On Android check Play Store → ChatGPT → Update if offered and open the same account in the native app. Labels may vary by version.
 
@@ -17,9 +23,9 @@ Use Desktop for the first run and replace Desktop with Pixel throughout the seco
 
 Report date, device, version, model, actual tools, approvals, IDs and revisions. Stop on a wrong destination or external review flow. Never share credentials.
 
-## Release hold
+## Access and recovery
 
-The owner waived the temporary public test and second-account exercise on 2026-12-14. No action is needed from another person. Keep this release private until the owner authorizes a change to public reading. Sharing must never grant editing permissions. The Site identity and both owner secrets must remain in place. If the owner loses access, verify the account and current Site identity before rotating either secret. Never disable the check or register a new owner automatically.
+The Site is public-read and owner-only-write. Sharing must never grant editing permissions. Keep the Site identity and owner authorization configuration in place. If owner access breaks, verify account and Site identity before changing configuration. Never disable the check or register a new owner automatically.
 
 For local recovery use Node 22.23.3 in site. Run node test.mjs. For a trusted local database run node storage.mjs export DB_PATH NEW_BACKUP_PATH then node storage.mjs restore NEW_DB_PATH BACKUP_PATH with absolute paths outside Git. Restore refuses existing destinations. Site source export excludes database contents. No remote restoration or migration is authorized.
 
@@ -40,3 +46,9 @@ The Phase 1 waiver still applies. No temporary public Site or second account is 
 ### Recovery
 
 The download contains private audit data. Store it outside source control. From site/ with Node 22.23.3 run node restore.mjs "FULL_BACKUP_PATH" for validation and an in-memory rehearsal. To recover in isolation run node restore.mjs "FULL_BACKUP_PATH" "NEW_DIRECTORY_OUTSIDE_GIT". The directory must not exist. Expect Restore reconciled, recipes.sqlite and photos/. Checksums detect corruption. Use only backups you trust. The browser validates uploads without writing. No remote overwrite or legacy import is enabled.
+
+## Phase 3 import record
+
+The source SQL export is held outside Git under $USERPROFILE/NateRecipesBackups/phase3-20261214/. Both exported copies have SHA-256 66bfe69d70c6fbe50d2f95cb09bd33c4d810e7e0814ae6a885c79492ad1b4e54. It contains 22 recipes, 27 revisions, zero notes, 28 receipts, 25 commands, one collection with five members, 454 ingredient rows, six approved aliases and pantry revision 6. Foreign keys and SQLite integrity pass. No photos are referenced.
+
+A deterministic conversion retained revision snapshots and inert source-table archives. The migration bundle SHA-256 is `b0390414c6b90cf0639c87cd037c43b261978f5b9e5c58fc5f6acd625329bf28`. The import contains 22 recipes, 27 revisions, 31 archives and one pantry row with 38 items. The temporary restore route and token were removed after verification. Recipe data and the bundle remain outside Git. Phase 4 cutover and legacy retirement have not been approved.
