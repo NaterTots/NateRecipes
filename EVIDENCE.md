@@ -93,3 +93,7 @@ Use Node 22.23.3. Inside site run npm ci --include=optional, node scripts/book.m
 ### Deployment limits
 
 Search API pages contain 20 items up to 2,000 current candidates, eight terms and 20,000 product matches. Legacy fallback covers 100 unindexed current records. The web budget is 240 requests per minute per address per Worker isolate, not a distributed quota. MCP duplicate detection and search still scan current snapshots. Responses use no-store to avoid stale or identity-dependent shared data. Pantry uses revision-checked updates. Version 2 backup validation accepts up to 16 MB via the browser. It is an integrity check, not an authenticity guarantee. Profile storage, record counts, asset sizes, API compatibility and actual usage before a real migration. The original Worker deployment SHA and remaining account allowance are still unverified.
+
+## Owner acceptance ? Pixel website and grocery flow ? 2026-12-14
+
+Owner confirmed all Pixel steps in the Phase 2 runbook worked, including mobile recipe scaling, grocery selection and Google Keep flow. This is owner-observed device evidence. The specific Keep checklist row count was not reported. Desktop printing, hosted owner backup download and discovery of the four new native tools in an ordinary chat remain open.
