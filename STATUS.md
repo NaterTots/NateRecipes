@@ -19,7 +19,7 @@ The legacy recipe set has been imported into the permanent Site. The Site is pub
 
 The final bundle SHA-256 is `b0390414c6b90cf0639c87cd037c43b261978f5b9e5c58fc5f6acd625329bf28`. The original SQL export SHA-256 is `66bfe69d70c6fbe50d2f95cb09bd33c4d810e7e0814ae6a885c79492ad1b4e54`. See [MIGRATION_REPORT.md](MIGRATION_REPORT.md), [PARITY_MATRIX.md](PARITY_MATRIX.md), [EVIDENCE.md](EVIDENCE.md) and [OWNER_RUNBOOK.md](OWNER_RUNBOOK.md).
 
-Current deployed Site source commit: `e7c93b642ad3dacfe6cf387ca9c2d973a77c28fd`; saved version `appgprj_6b20514715fc8191831979654d9049ad~appgver_525b7e1de7888191aeb39750ef4fc8a9`; deployment `appgdep_6b2447e609948191902f64ceb3df7250` succeeded with MCP enabled. Source tree `56d8c4fb49e4a5b68de2eb443df12fa09ef2318c` matches the deployed Site repository tree. On wide screens, ingredient groups with 13 or more items use two columns; narrow screens remain single-column.
+Current deployed Site source commit: `c2174c2cbc2f199802a74da295d2d9a63cee930b`; saved version `appgprj_6b20514715fc8191831979654d9049ad~appgver_ac36bf7a2bf081919e8f833065a5a49e`; deployment `appgdep_6b2473becc788191b3d5e1843f11929d` succeeded with MCP enabled. Source tree `2a2590338a6b29210ccbd254065ceab2a0d0e280` matches the deployed Site repository tree. The Thanksgiving 2026 collection button is hidden on Grocery List.
 
 ## Phase 3 approval gate
 

@@ -150,3 +150,12 @@ On screens 701px and wider, a group with 13 or more ingredients spans the recipe
 Live Chromium check on Beef Barley Soup With Lemon: desktop (1280px) computed two columns in an 850px group; mobile (390px) computed one column. Screenshots were inspected at both sizes.
 
 Current Site source commit `e7c93b642ad3dacfe6cf387ca9c2d973a77c28fd`; saved version `appgprj_6b20514715fc8191831979654d9049ad~appgver_525b7e1de7888191aeb39750ef4fc8a9`; successful deployment `appgdep_6b2447e609948191902f64ceb3df7250`; Site source tree `56d8c4fb49e4a5b68de2eb443df12fa09ef2318c`.
+
+
+## Grocery List collection button removal / 2026-12-17
+
+The Grocery List client now skips rendering the Add button for collection ID `thanksgiving-2026`. The collection data and its recipe membership remain intact.
+
+PASS: production deployment succeeded with MCP enabled. A live Chromium visit to `/groceries` found no button named ?Add Thanksgiving 2026?; the Thanksgiving collection endpoint still lists its five members.
+
+Current Site source commit `c2174c2cbc2f199802a74da295d2d9a63cee930b`; saved version `appgprj_6b20514715fc8191831979654d9049ad~appgver_ac36bf7a2bf081919e8f833065a5a49e`; successful deployment `appgdep_6b2473becc788191b3d5e1843f11929d`; Site source tree `2a2590338a6b29210ccbd254065ceab2a0d0e280`.

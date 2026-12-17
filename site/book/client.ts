@@ -91,6 +91,7 @@ if (location.pathname === "/groceries")
       const members: { id: string; title: string; recipe_id: string }[] =
         await api("/api/collections");
       for (const id of new Set(members.map((m) => m.id))) {
+        if (id === "thanksgiving-2026") continue;
         const group = members.filter((m) => m.id === id),
           button = document.createElement("button");
         button.textContent = "Add " + group[0].title;
