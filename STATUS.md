@@ -19,7 +19,7 @@ The legacy recipe set has been imported into the permanent Site. The Site is pub
 
 The final bundle SHA-256 is `b0390414c6b90cf0639c87cd037c43b261978f5b9e5c58fc5f6acd625329bf28`. The original SQL export SHA-256 is `66bfe69d70c6fbe50d2f95cb09bd33c4d810e7e0814ae6a885c79492ad1b4e54`. See [MIGRATION_REPORT.md](MIGRATION_REPORT.md), [PARITY_MATRIX.md](PARITY_MATRIX.md), [EVIDENCE.md](EVIDENCE.md) and [OWNER_RUNBOOK.md](OWNER_RUNBOOK.md).
 
-Current deployed Site source commit: `ae13a9dd306609f88e41fc24cbbc18eb177e094b`; saved version `appgprj_6b20514715fc8191831979654d9049ad~appgver_e8235086f10c8191b25bc9dfc2def3be`; deployment `appgdep_6b24451988f881919104d6fe428d8b40` succeeded with MCP enabled. Source tree `816ccc6147a84a808ef3e117d6cb21ff5f5c124f` matches the deployed Site repository tree. Print ingredients in one, two or three columns based on list length; the 24-item Beef Barley Soup recipe now fits on one Letter page.
+Current deployed Site source commit: `e7c93b642ad3dacfe6cf387ca9c2d973a77c28fd`; saved version `appgprj_6b20514715fc8191831979654d9049ad~appgver_525b7e1de7888191aeb39750ef4fc8a9`; deployment `appgdep_6b2447e609948191902f64ceb3df7250` succeeded with MCP enabled. Source tree `56d8c4fb49e4a5b68de2eb443df12fa09ef2318c` matches the deployed Site repository tree. On wide screens, ingredient groups with 13 or more items use two columns; narrow screens remain single-column.
 
 ## Phase 3 approval gate
 

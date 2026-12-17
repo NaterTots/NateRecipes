@@ -28,3 +28,9 @@ h1,h2,p,li,a{overflow-wrap:anywhere}
   .ingredients h2 { margin: 4pt 0; }
   .ingredients li { break-inside: avoid; page-break-inside: avoid; line-height: 1.2; margin: 2pt 0; }
 }
+
+@media screen and (min-width: 701px) {
+  .ingredients section:has(li:nth-child(13)) { grid-column: 1 / -1; }
+  .ingredients section:has(li:nth-child(13)) ul { columns: 2; column-gap: 24pt; column-fill: balance; }
+  .ingredients section:has(li:nth-child(13)) li { break-inside: avoid; }
+}

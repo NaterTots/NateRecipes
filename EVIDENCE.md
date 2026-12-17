@@ -141,3 +141,12 @@ Print ingredient lists now use one column for up to 8 items, two columns for 9-1
 For Beef Barley Soup With Lemon, Chromium computed three print columns for its 24-item ingredient group. A generated Letter PDF contains one page and retains the full recipe text.
 
 Current Site source commit `ae13a9dd306609f88e41fc24cbbc18eb177e094b`; saved version `appgprj_6b20514715fc8191831979654d9049ad~appgver_e8235086f10c8191b25bc9dfc2def3be`; successful deployment `appgdep_6b24451988f881919104d6fe428d8b40`; Site source tree `816ccc6147a84a808ef3e117d6cb21ff5f5c124f`. The production root repository is synced to this Site tree.
+
+
+## Screen ingredient columns / 2026-12-17
+
+On screens 701px and wider, a group with 13 or more ingredients spans the recipe width and its list flows into two balanced columns. Shorter lists remain one column. Narrow screens keep all ingredient lists in one column.
+
+Live Chromium check on Beef Barley Soup With Lemon: desktop (1280px) computed two columns in an 850px group; mobile (390px) computed one column. Screenshots were inspected at both sizes.
+
+Current Site source commit `e7c93b642ad3dacfe6cf387ca9c2d973a77c28fd`; saved version `appgprj_6b20514715fc8191831979654d9049ad~appgver_525b7e1de7888191aeb39750ef4fc8a9`; successful deployment `appgdep_6b2447e609948191902f64ceb3df7250`; Site source tree `56d8c4fb49e4a5b68de2eb443df12fa09ef2318c`.
