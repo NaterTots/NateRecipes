@@ -132,3 +132,12 @@ The migration bundle confirms the Honey-Berbere Carrots snapshot carries `id` an
 PASS: `test.mjs` checks the migrated ID/title shape and UUID-backed creation. `phase2.mjs` checks the short canonical URL and 308 redirect from the old duplicated path. `test.mjs`, `phase2.mjs`, `scripts/book.mjs`, TypeScript `--noEmit`, and the Vinext production build all passed. Live checks: `/recipes/honey-berbere-carrots` returned HTTP 200; the old duplicated URL returned HTTP 308 to the short route; `/api/recipes/honey-berbere-carrots` returned the short canonical URL.
 
 Current Site source commit `6cc4f33aa5a07167106f2f5fc1a7fd1471ca0e35`; saved version `appgprj_6b20514715fc8191831979654d9049ad~appgver_b82b23c60cc88191b3ebeded23cc63c3`; successful deployment `appgdep_6b218d4957e88191bb62fd93dc6789b0`; Site source tree `d92f4bdd5917511f72074ba102084fd87dbbfa91`. The root GitHub `site/` tree equality is verified in this source update.
+
+
+## Print layout update / 2026-12-17
+
+Print ingredient lists now use one column for up to 8 items, two columns for 9-18 items, and three columns for 19 or more items per ingredient group. List items stay together when they wrap. The existing screen layout is unchanged.
+
+For Beef Barley Soup With Lemon, Chromium computed three print columns for its 24-item ingredient group. A generated Letter PDF contains one page and retains the full recipe text.
+
+Current Site source commit `ae13a9dd306609f88e41fc24cbbc18eb177e094b`; saved version `appgprj_6b20514715fc8191831979654d9049ad~appgver_e8235086f10c8191b25bc9dfc2def3be`; successful deployment `appgdep_6b24451988f881919104d6fe428d8b40`; Site source tree `816ccc6147a84a808ef3e117d6cb21ff5f5c124f`. The production root repository is synced to this Site tree.

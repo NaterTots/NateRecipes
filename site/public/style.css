@@ -18,3 +18,13 @@ h1,h2,p,li,a{overflow-wrap:anywhere}
 :focus-visible{outline:3px solid #ab521d;outline-offset:3px}
 @media screen{.search{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}.search>*{min-width:0}}
 @media print{.grocery-item.excluded{display:none!important}.notes:not(.print-notes){display:none!important}.directions h2,.ingredients h2,#grocery-list h2{break-after:avoid} .recipe img{max-height:1.4in}}
+
+@media print {
+  .ingredients { display: block; }
+  .ingredients section { break-inside: auto; }
+  .ingredients ul { columns: 1; column-gap: 18pt; column-fill: balance; }
+  .ingredients section:has(li:nth-child(9)) ul { columns: 2; }
+  .ingredients section:has(li:nth-child(19)) ul { columns: 3; }
+  .ingredients h2 { margin: 4pt 0; }
+  .ingredients li { break-inside: avoid; page-break-inside: avoid; line-height: 1.2; margin: 2pt 0; }
+}
