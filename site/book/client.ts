@@ -84,6 +84,7 @@ if (location.pathname === "/groceries")
       const pantry = await api("/api/pantry");
       const toggle = $<HTMLInputElement>("#include-pantry");
       toggle.checked = stored("include-pantry", false);
+      toggle.disabled = false;
       toggle.onchange = () => {
         localStorage.setItem("include-pantry", JSON.stringify(toggle.checked));
         draw();
@@ -210,34 +211,46 @@ if (location.pathname === "/groceries")
             .filter((r) => selected[r.id])
             .map((r) => ({ recipe: r.recipe, multiplier: selected[r.id] }));
           const omitted = toggle.checked ? [] : pantry.items;
-          rows = groceries(batches, omitted);
-          $("#suggestions").textContent =
-            groceries(batches, omitted, true)
-              .filter(
-                (v) =>
-                  !excluded.has(v.key) &&
-                  !rows.some((x) => x.label === v.label),
-              )
-              .map((v) => v.label)
-              .join(" · ") || "No additional estimates.";
+          const matched = new Set<string>();
+          rows = groceries(batches, omitted, "shopping", matched);
+          $("#pantry-matches").textContent = matched.size
+            ? "Excluded by My Pantry (" + matched.size + ") - " + [...matched].sort().join(", ")
+            : "";
           valid = true;
           localStorage.setItem("selection", JSON.stringify(selected));
           localStorage.setItem("excluded", JSON.stringify([...excluded]));
+          $("#breakdown-hint").hidden = !rows.length;
+          const expanded = new Set(Array.from(document.querySelectorAll<HTMLDetailsElement>("#grocery-list details[open]"), d => d.dataset.key));
+          const includedAisles = new Set(rows.filter(r => !excluded.has(r.key)).map(r => r.aisle));
           let last = "";
           $("#grocery-list").innerHTML = rows
             .map((r) => {
-              const head = last !== r.aisle ? `<h2>${esc(r.aisle)}</h2>` : "";
+              const head = last !== r.aisle ? `<h2 class="${includedAisles.has(r.aisle) ? "" : "screen-only"}">${esc(r.aisle)}</h2>` : "";
               last = r.aisle;
-              return (
-                head +
-                `<label class="grocery-item ${excluded.has(r.key) ? "excluded" : ""}"><input data-item="${esc(r.key)}" type="checkbox" ${excluded.has(r.key) ? "" : "checked"}><span class="print-box">□</span><span>${esc(r.label)}${r.pantry ? " <small>Pantry</small>" : ""}${r.storeHint ? ` <strong>Non-Aldi: ${esc(r.storeHint)}</strong>` : ""}</span></label>`
-              );
+              const key = esc(r.key);
+              const skipped = excluded.has(r.key);
+              const label = esc(r.label);
+              const sources = r.sources.map(source =>
+                `<li><strong>${esc(source.title)}</strong>${source.multiplier === "1" ? "" : " \u00b7 " + esc(source.multiplier) + "\u00d7"}<div>${source.lines.map(esc).join(" + ")}</div>${source.overlap ? `<div class="muted">${esc(source.overlap)}</div>` : ""}</li>`
+              ).join("");
+              return head + `<div class="grocery-item ${skipped ? "excluded" : ""}">
+                <input aria-label="Include ${label}" data-item="${key}" type="checkbox" ${skipped ? "" : "checked"}>
+                <span class="print-box">&#9633;</span>
+                <details data-key="${key}" ${expanded.has(r.key) ? "open" : ""}>
+                  <summary>${label}${r.pantry ? " <small>Pantry</small>" : ""}${r.storeHint ? ` <strong>Non-Aldi: ${esc(r.storeHint)}</strong>` : ""}</summary>
+                  <div class="grocery-breakdown screen-only">
+                    <ul>${sources}</ul>
+                    ${r.notes.map(note => `<p>${esc(note)}</p>`).join("")}
+                  </div>
+                </details>
+              </div>`;
             })
             .join("");
           $<HTMLTextAreaElement>("#keep-text").value = keepText(rows, excluded);
           status("");
         } catch (e) {
           valid = false;
+          $("#breakdown-hint").hidden = true;
           $("#grocery-list").innerHTML = "";
           $<HTMLTextAreaElement>("#keep-text").value = "";
           status((e as Error).message);
@@ -288,8 +301,7 @@ if (location.pathname === "/pantry")
     try {
       const current = await api("/api/pantry");
       const identity = await api("/api/session");
-      let pending: ReturnType<typeof pantryChange.parse> | undefined;
-      $("#pantry-current").innerHTML = current.items
+      $("#pantry-current").innerHTML = updatePantry(current.items, [], [])
         .map((x: string) => `<li>${esc(x)}</li>`)
         .join("");
       const split = (id: string) =>
@@ -297,50 +309,42 @@ if (location.pathname === "/pantry")
           .value.split(/[,\n]/)
           .map((x) => x.trim())
           .filter(Boolean);
-      function preview() {
-        pending = undefined;
-        $("#pantry-save").hidden = true;
-        $("#pantry-signin").hidden = true;
+      const button = $<HTMLButtonElement>("#pantry-save");
+      const signIn = $("#pantry-signin");
+      button.hidden = !identity.owner;
+      signIn.hidden = identity.owner;
+      function readChange() {
+        const change = pantryChange.parse({
+          baseRevision: current.revision,
+          add: split("#pantry-add"),
+          remove: split("#pantry-remove"),
+        });
+        if (updatePantry(current.items, change.add, change.remove).length > 300)
+          throw Error("Keep at most 300 items.");
+        return change;
+      }
+      signIn.addEventListener("click", (event) => {
         try {
-          const change = pantryChange.parse({
-            baseRevision: current.revision,
-            add: split("#pantry-add"),
-            remove: split("#pantry-remove"),
-          });
-          const next = updatePantry(current.items, change.add, change.remove);
-          if (next.length > 300) throw Error("Keep at most 300 items.");
-          sessionStorage.setItem("pantry-draft", JSON.stringify(change));
-          $("#pantry-result").innerHTML =
-            "<h2>List after saving</h2><ul>" +
-            next.map((x) => `<li>${esc(x)}</li>`).join("") +
-            "</ul>";
-          pending = change;
-          $("#pantry-save").hidden = !identity.owner;
-          $("#pantry-signin").hidden = identity.owner;
-          status("Review the list, then save.");
+          sessionStorage.setItem("pantry-draft", JSON.stringify(readChange()));
         } catch (e) {
+          event.preventDefault();
           status((e as Error).message);
         }
-      }
-      for (const id of ["#pantry-add", "#pantry-remove"])
-        $(id).addEventListener("input", () => {
-          pending = undefined;
-          $("#pantry-save").hidden = true;
-          $("#pantry-signin").hidden = true;
-        });
-      $("#pantry-preview").addEventListener("click", preview);
-      $("#pantry-save").addEventListener("click", async () => {
-        if (!pending) return;
-        const button = $<HTMLButtonElement>("#pantry-save");
+      });
+      button.addEventListener("click", async () => {
         button.disabled = true;
         try {
+          const change = readChange();
+          if (!change.add.length && !change.remove.length)
+            throw Error("Enter an item to add or remove.");
+          status("Saving pantry changes?");
           await api("/api/pantry", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
               "X-Recipe-Action": "pantry",
             },
-            body: JSON.stringify(pending),
+            body: JSON.stringify(change),
           });
           sessionStorage.removeItem("pantry-draft");
           location.assign("/pantry");
@@ -360,10 +364,9 @@ if (location.pathname === "/pantry")
         $<HTMLTextAreaElement>("#pantry-add").value = draft.add.join("\n");
         $<HTMLTextAreaElement>("#pantry-remove").value =
           draft.remove.join("\n");
-        if (draft.baseRevision === current.revision) preview();
-        else
+        if (draft.baseRevision !== current.revision)
           status(
-            "The saved list has changed. Check your additions/removals, then preview against the current list.",
+            "The saved list has changed. Check your additions/removals, then save.",
           );
         history.replaceState(null, "", "/pantry");
       }

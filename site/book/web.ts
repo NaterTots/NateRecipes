@@ -147,7 +147,7 @@ async function route(req: Request, db: D1Database, owner: Owner) {
     return html(
       layout(
         "My Pantry",
-        `<h1>My Pantry</h1><p>These household items are visible to readers and excluded from grocery lists by default.</p><ul id="pantry-current"></ul><label>Add items (commas or one per line)<textarea id="pantry-add"></textarea></label><label>Remove items (commas or one per line)<textarea id="pantry-remove"></textarea></label><button id="pantry-preview">Preview changes</button><p id="status" role="status"></p><div id="pantry-result"></div><a id="pantry-signin" href="/signin-with-chatgpt?return_to=%2Fpantry" target="_top" hidden>Sign in as owner</a><button id="pantry-save" hidden>Save pantry changes</button><p><a href="/groceries">Back to grocery list</a></p>`,
+        `<div class="compact-page"><h1>My Pantry</h1><p>These household items are visible to readers and excluded from grocery lists by default.</p><label>Add items (commas or one per line)<textarea id="pantry-add"></textarea></label><label>Remove items (commas or one per line)<textarea id="pantry-remove"></textarea></label><a id="pantry-signin" href="/signin-with-chatgpt?return_to=%2Fpantry" target="_top" hidden>Sign in as owner</a><button id="pantry-save" hidden>Save pantry changes</button><p id="status" role="status"></p><ul id="pantry-current"></ul><p class="muted">Butter means unsalted butter, sugar means granulated sugar, and flour means all-purpose flour. Whole eggs cover whites and yolks. Lemons cover juice and zest. Add just lemon juice to keep zest on your list.</p><p><a href="/groceries">Back to grocery list</a></p></div>`,
       ),
     );
   if (["/review", "/handoff", "/instructions.md"].includes(p))

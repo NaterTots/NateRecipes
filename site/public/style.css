@@ -34,3 +34,18 @@ h1,h2,p,li,a{overflow-wrap:anywhere}
   .ingredients section:has(li:nth-child(13)) ul { columns: 2; column-gap: 24pt; column-fill: balance; }
   .ingredients section:has(li:nth-child(13)) li { break-inside: avoid; }
 }
+
+.grocery-item details{flex:1;min-width:0;overflow-wrap:anywhere}
+@media screen{
+  .grocery-item{align-items:flex-start;border-bottom:1px solid #dbe3dc;padding:0}
+  .grocery-item input{margin:14px 0 0}
+  .grocery-item summary{display:block;position:relative;padding:11px 26px 11px 0;line-height:1.4;list-style:none}
+  .grocery-item summary::-webkit-details-marker{display:none}
+  .grocery-item summary::after{content:"";position:absolute;right:6px;top:17px;width:7px;height:7px;border:solid #516557;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+  .grocery-item details[open] summary::after{transform:rotate(225deg);top:21px}
+  .grocery-breakdown{font:.85rem/1.5 system-ui;padding:0 14px 0 13px;margin:0 0 15px;border-left:2px solid #b4c8b7;color:#405347}
+  .grocery-breakdown ul{list-style:none;margin:0;padding:0}
+  .grocery-breakdown li+li,.grocery-breakdown p{margin:9px 0 0}
+  .grocery-breakdown p{font-size:.8rem}
+}
+@media print{.grocery-item summary{display:block;list-style:none}.grocery-item summary::-webkit-details-marker{display:none}}
