@@ -1,0 +1,1603 @@
+{
+  "products": [
+    {
+      "id": "all-purpose flour",
+      "name": "all-purpose flour",
+      "aliases": [
+        "flour",
+        "ap flour",
+        "all purpose flour"
+      ],
+      "matches": [
+        [
+          "flour",
+          "all-purpose"
+        ],
+        [
+          "all-purpose flour",
+          "all-purpose"
+        ]
+      ],
+      "auto": "weight",
+      "conversions": [
+        {
+          "qty": "1",
+          "from": "cup",
+          "toQty": "125",
+          "to": "g",
+          "approx": true
+        }
+      ]
+    },
+    {
+      "id": "almond flour",
+      "name": "almond flour",
+      "matches": [
+        [
+          "flour",
+          "almond"
+        ],
+        [
+          "almond flour",
+          "almond"
+        ]
+      ]
+    },
+    {
+      "id": "apple cider vinegar",
+      "name": "apple cider vinegar"
+    },
+    {
+      "id": "apples",
+      "name": "apples"
+    },
+    {
+      "id": "apples (honeycrisp)",
+      "name": "apples (honeycrisp)",
+      "parent": "apples"
+    },
+    {
+      "id": "arugula",
+      "name": "arugula"
+    },
+    {
+      "id": "arugula (baby)",
+      "name": "arugula (baby)",
+      "parent": "arugula"
+    },
+    {
+      "id": "asparagus",
+      "name": "asparagus"
+    },
+    {
+      "id": "avocado",
+      "name": "avocado"
+    },
+    {
+      "id": "avocado oil",
+      "name": "avocado oil"
+    },
+    {
+      "id": "baby arugula",
+      "name": "baby arugula"
+    },
+    {
+      "id": "baby spinach",
+      "name": "baby spinach"
+    },
+    {
+      "id": "baking powder",
+      "name": "baking powder"
+    },
+    {
+      "id": "baking soda",
+      "name": "baking soda"
+    },
+    {
+      "id": "balsamic vinegar",
+      "name": "balsamic vinegar"
+    },
+    {
+      "id": "basil",
+      "name": "basil",
+      "aliases": [
+        "fresh basil"
+      ]
+    },
+    {
+      "id": "bay leaves",
+      "name": "bay leaves"
+    },
+    {
+      "id": "beef",
+      "name": "beef",
+      "quarterPound": true
+    },
+    {
+      "id": "beef broth",
+      "name": "beef broth"
+    },
+    {
+      "id": "beef stew meat",
+      "name": "beef stew meat",
+      "quarterPound": true
+    },
+    {
+      "id": "beef stock",
+      "name": "beef stock"
+    },
+    {
+      "id": "beef stock (low-sodium)",
+      "name": "beef stock (low-sodium)",
+      "parent": "beef stock"
+    },
+    {
+      "id": "bell pepper",
+      "name": "bell pepper"
+    },
+    {
+      "id": "bell pepper (mixed colors)",
+      "name": "bell pepper (mixed colors)",
+      "parent": "bell pepper"
+    },
+    {
+      "id": "black beans",
+      "name": "black beans"
+    },
+    {
+      "id": "black beans (canned)",
+      "name": "black beans (canned)",
+      "parent": "black beans"
+    },
+    {
+      "id": "black pepper",
+      "name": "black pepper"
+    },
+    {
+      "id": "blueberries",
+      "name": "blueberries"
+    },
+    {
+      "id": "boneless chicken thigh",
+      "name": "boneless chicken thigh",
+      "quarterPound": true
+    },
+    {
+      "id": "borlotti beans",
+      "name": "borlotti beans"
+    },
+    {
+      "id": "borlotti beans (dried)",
+      "name": "borlotti beans (dried)",
+      "parent": "borlotti beans"
+    },
+    {
+      "id": "bottled lemon juice",
+      "name": "bottled lemon juice",
+      "matches": [
+        [
+          "lemon juice",
+          "bottled"
+        ]
+      ]
+    },
+    {
+      "id": "bottled lime juice",
+      "name": "bottled lime juice",
+      "matches": [
+        [
+          "lime juice",
+          "bottled"
+        ]
+      ]
+    },
+    {
+      "id": "bourbon",
+      "name": "bourbon"
+    },
+    {
+      "id": "boursin cheese",
+      "name": "boursin cheese"
+    },
+    {
+      "id": "boursin cheese (garlic and herb)",
+      "name": "boursin cheese (garlic and herb)",
+      "parent": "boursin cheese"
+    },
+    {
+      "id": "bread flour",
+      "name": "bread flour",
+      "matches": [
+        [
+          "flour",
+          "bread"
+        ],
+        [
+          "bread flour",
+          "bread"
+        ]
+      ]
+    },
+    {
+      "id": "brioche bread",
+      "name": "brioche bread"
+    },
+    {
+      "id": "broth",
+      "name": "broth"
+    },
+    {
+      "id": "brown sugar",
+      "name": "brown sugar",
+      "matches": [
+        [
+          "sugar",
+          "brown"
+        ],
+        [
+          "brown sugar",
+          "brown"
+        ]
+      ]
+    },
+    {
+      "id": "brown sugar (dark)",
+      "name": "brown sugar (dark)",
+      "parent": "brown sugar"
+    },
+    {
+      "id": "butternut squash",
+      "name": "butternut squash"
+    },
+    {
+      "id": "cake flour",
+      "name": "cake flour",
+      "matches": [
+        [
+          "flour",
+          "cake"
+        ],
+        [
+          "cake flour",
+          "cake"
+        ]
+      ]
+    },
+    {
+      "id": "canned milk",
+      "name": "canned milk"
+    },
+    {
+      "id": "cannellini beans",
+      "name": "cannellini beans"
+    },
+    {
+      "id": "cannellini beans (dried)",
+      "name": "cannellini beans (dried)",
+      "parent": "cannellini beans"
+    },
+    {
+      "id": "carrot",
+      "name": "carrot"
+    },
+    {
+      "id": "carrots",
+      "name": "carrots"
+    },
+    {
+      "id": "carrots (rainbow)",
+      "name": "carrots (rainbow)",
+      "parent": "carrots"
+    },
+    {
+      "id": "cayenne",
+      "name": "cayenne"
+    },
+    {
+      "id": "celery",
+      "name": "celery"
+    },
+    {
+      "id": "cheddar cheese",
+      "name": "cheddar cheese"
+    },
+    {
+      "id": "cherry tomatoes",
+      "name": "cherry tomatoes"
+    },
+    {
+      "id": "chicken",
+      "name": "chicken",
+      "quarterPound": true
+    },
+    {
+      "id": "chicken bone broth",
+      "name": "chicken bone broth"
+    },
+    {
+      "id": "chicken bone broth (homemade)",
+      "name": "chicken bone broth (homemade)",
+      "parent": "chicken bone broth"
+    },
+    {
+      "id": "chicken broth",
+      "name": "chicken broth"
+    },
+    {
+      "id": "chicken stock",
+      "name": "chicken stock"
+    },
+    {
+      "id": "chicken thighs",
+      "name": "chicken thighs",
+      "quarterPound": true
+    },
+    {
+      "id": "chicken thighs (boneless, skinless)",
+      "name": "chicken thighs (boneless, skinless)",
+      "parent": "chicken thighs",
+      "quarterPound": true
+    },
+    {
+      "id": "chickpeas",
+      "name": "chickpeas"
+    },
+    {
+      "id": "chickpeas (canned)",
+      "name": "chickpeas (canned)",
+      "parent": "chickpeas"
+    },
+    {
+      "id": "chili crisp",
+      "name": "chili crisp"
+    },
+    {
+      "id": "chili flakes",
+      "name": "chili flakes",
+      "aliases": [
+        "red pepper flakes"
+      ]
+    },
+    {
+      "id": "chili oil",
+      "name": "chili oil"
+    },
+    {
+      "id": "chili powder",
+      "name": "chili powder"
+    },
+    {
+      "id": "chipotle adobo paste",
+      "name": "chipotle adobo paste"
+    },
+    {
+      "id": "chipotle peppers in adobo",
+      "name": "chipotle peppers in adobo"
+    },
+    {
+      "id": "chocolate chips",
+      "name": "chocolate chips"
+    },
+    {
+      "id": "chuck roast",
+      "name": "chuck roast"
+    },
+    {
+      "id": "cilantro",
+      "name": "cilantro",
+      "aliases": [
+        "fresh cilantro",
+        "cilantro (fresh)"
+      ]
+    },
+    {
+      "id": "cocoa powder",
+      "name": "cocoa powder"
+    },
+    {
+      "id": "coconut chicken tenders",
+      "name": "coconut chicken tenders",
+      "quarterPound": true
+    },
+    {
+      "id": "coconut milk",
+      "name": "coconut milk"
+    },
+    {
+      "id": "coconut milk (full-fat)",
+      "name": "coconut milk (full-fat)",
+      "parent": "coconut milk"
+    },
+    {
+      "id": "cognac",
+      "name": "cognac"
+    },
+    {
+      "id": "cooking oil",
+      "name": "cooking oil"
+    },
+    {
+      "id": "coriander",
+      "name": "coriander"
+    },
+    {
+      "id": "coriander (ground)",
+      "name": "coriander (ground)",
+      "parent": "coriander"
+    },
+    {
+      "id": "cornstarch",
+      "name": "cornstarch"
+    },
+    {
+      "id": "crushed tomatoes",
+      "name": "crushed tomatoes"
+    },
+    {
+      "id": "cucumber",
+      "name": "cucumber"
+    },
+    {
+      "id": "cucumbers",
+      "name": "cucumbers"
+    },
+    {
+      "id": "cumin",
+      "name": "cumin"
+    },
+    {
+      "id": "cumin (ground)",
+      "name": "cumin (ground)",
+      "parent": "cumin"
+    },
+    {
+      "id": "dark brown sugar",
+      "name": "dark brown sugar",
+      "matches": [
+        [
+          "sugar",
+          "dark brown"
+        ],
+        [
+          "dark brown sugar",
+          "dark brown"
+        ]
+      ]
+    },
+    {
+      "id": "dijon mustard",
+      "name": "dijon mustard"
+    },
+    {
+      "id": "dill",
+      "name": "dill"
+    },
+    {
+      "id": "dried cranberries",
+      "name": "dried cranberries"
+    },
+    {
+      "id": "dried oregano",
+      "name": "dried oregano"
+    },
+    {
+      "id": "eggs",
+      "name": "eggs",
+      "aliases": [
+        "egg"
+      ],
+      "sizes": [
+        "small",
+        "medium",
+        "large",
+        "extra-large",
+        "extra large",
+        "jumbo",
+        "whole",
+        "fresh"
+      ],
+      "auto": "dozen",
+      "whole": true,
+      "parts": [
+        {
+          "name": "yolk",
+          "aliases": [
+            "egg yolk",
+            "egg yolks"
+          ]
+        },
+        {
+          "name": "white",
+          "aliases": [
+            "egg white",
+            "egg whites"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ethiopian berbere",
+      "name": "ethiopian berbere"
+    },
+    {
+      "id": "fennel",
+      "name": "fennel"
+    },
+    {
+      "id": "feta",
+      "name": "feta"
+    },
+    {
+      "id": "feta (crumbled)",
+      "name": "feta (crumbled)",
+      "parent": "feta"
+    },
+    {
+      "id": "feta cheese",
+      "name": "feta cheese"
+    },
+    {
+      "id": "fine salt",
+      "name": "fine salt"
+    },
+    {
+      "id": "fingerling potatoes",
+      "name": "fingerling potatoes"
+    },
+    {
+      "id": "fresh berries",
+      "name": "fresh berries"
+    },
+    {
+      "id": "fresh sage",
+      "name": "fresh sage"
+    },
+    {
+      "id": "fresh thyme",
+      "name": "fresh thyme"
+    },
+    {
+      "id": "fritos scoops",
+      "name": "fritos scoops"
+    },
+    {
+      "id": "frozen blueberries",
+      "name": "frozen blueberries"
+    },
+    {
+      "id": "garlic",
+      "name": "garlic",
+      "conversions": [
+        {
+          "qty": "1/2",
+          "from": "tsp",
+          "toQty": "1",
+          "to": "clove",
+          "approx": true
+        }
+      ],
+      "estimateUnit": "clove"
+    },
+    {
+      "id": "garlic & herb boursin cheese",
+      "name": "garlic & herb boursin cheese"
+    },
+    {
+      "id": "garlic paste",
+      "name": "garlic paste"
+    },
+    {
+      "id": "garlic powder",
+      "name": "garlic powder"
+    },
+    {
+      "id": "ginger",
+      "name": "ginger"
+    },
+    {
+      "id": "ginger-garlic paste",
+      "name": "ginger-garlic paste"
+    },
+    {
+      "id": "gochujang",
+      "name": "gochujang"
+    },
+    {
+      "id": "granulated sugar",
+      "name": "granulated sugar",
+      "aliases": [
+        "sugar",
+        "white sugar"
+      ],
+      "matches": [
+        [
+          "sugar",
+          "granulated"
+        ],
+        [
+          "granulated sugar",
+          "granulated"
+        ]
+      ],
+      "auto": "weight",
+      "conversions": [
+        {
+          "qty": "1",
+          "from": "cup",
+          "toQty": "200",
+          "to": "g",
+          "approx": true
+        }
+      ]
+    },
+    {
+      "id": "great northern beans",
+      "name": "great northern beans"
+    },
+    {
+      "id": "great northern beans (dried)",
+      "name": "great northern beans (dried)",
+      "parent": "great northern beans"
+    },
+    {
+      "id": "greek yogurt",
+      "name": "greek yogurt"
+    },
+    {
+      "id": "green chilies",
+      "name": "green chilies"
+    },
+    {
+      "id": "green onion",
+      "name": "green onion"
+    },
+    {
+      "id": "green onions",
+      "name": "green onions"
+    },
+    {
+      "id": "ground allspice",
+      "name": "ground allspice"
+    },
+    {
+      "id": "ground beef",
+      "name": "ground beef",
+      "quarterPound": true
+    },
+    {
+      "id": "ground cardamom",
+      "name": "ground cardamom"
+    },
+    {
+      "id": "ground chicken",
+      "name": "ground chicken",
+      "quarterPound": true
+    },
+    {
+      "id": "ground cinnamon",
+      "name": "ground cinnamon"
+    },
+    {
+      "id": "ground cloves",
+      "name": "ground cloves"
+    },
+    {
+      "id": "ground coriander",
+      "name": "ground coriander"
+    },
+    {
+      "id": "ground cumin",
+      "name": "ground cumin"
+    },
+    {
+      "id": "ground ginger",
+      "name": "ground ginger"
+    },
+    {
+      "id": "ground nutmeg",
+      "name": "ground nutmeg"
+    },
+    {
+      "id": "heavy cream",
+      "name": "heavy cream"
+    },
+    {
+      "id": "honey",
+      "name": "honey"
+    },
+    {
+      "id": "honeycrisp apple",
+      "name": "honeycrisp apple"
+    },
+    {
+      "id": "hot sauce",
+      "name": "hot sauce"
+    },
+    {
+      "id": "italian breadcrumbs",
+      "name": "italian breadcrumbs"
+    },
+    {
+      "id": "italian sausage",
+      "name": "italian sausage",
+      "quarterPound": true
+    },
+    {
+      "id": "italian seasoning",
+      "name": "italian seasoning"
+    },
+    {
+      "id": "jalapeño",
+      "name": "jalapeño"
+    },
+    {
+      "id": "jasmine rice",
+      "name": "jasmine rice",
+      "cookedRatio": "3"
+    },
+    {
+      "id": "kalamata olives",
+      "name": "kalamata olives"
+    },
+    {
+      "id": "kalamata olives (pitted)",
+      "name": "kalamata olives (pitted)",
+      "parent": "kalamata olives"
+    },
+    {
+      "id": "kale",
+      "name": "kale"
+    },
+    {
+      "id": "kale (tuscan)",
+      "name": "kale (tuscan)",
+      "parent": "kale"
+    },
+    {
+      "id": "kashmiri chili powder",
+      "name": "kashmiri chili powder"
+    },
+    {
+      "id": "kasuri methi",
+      "name": "kasuri methi"
+    },
+    {
+      "id": "kidney beans",
+      "name": "kidney beans"
+    },
+    {
+      "id": "kidney beans (canned)",
+      "name": "kidney beans (canned)",
+      "parent": "kidney beans"
+    },
+    {
+      "id": "leeks",
+      "name": "leeks"
+    },
+    {
+      "id": "lemon",
+      "name": "lemon",
+      "aliases": [
+        "lemons"
+      ],
+      "sizes": [
+        "small",
+        "medium",
+        "large",
+        "extra-large",
+        "extra large",
+        "jumbo",
+        "whole",
+        "fresh",
+        "freshly squeezed"
+      ],
+      "whole": true,
+      "parts": [
+        {
+          "name": "juice",
+          "aliases": [
+            "lemon juice"
+          ],
+          "yield": {
+            "qty": "3",
+            "from": "tbsp",
+            "toQty": "1",
+            "to": "each",
+            "approx": true
+          },
+          "metric": "45"
+        },
+        {
+          "name": "zest",
+          "aliases": [
+            "lemon zest"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "light brown sugar",
+      "name": "light brown sugar",
+      "matches": [
+        [
+          "sugar",
+          "light brown"
+        ],
+        [
+          "light brown sugar",
+          "light brown"
+        ]
+      ]
+    },
+    {
+      "id": "lime",
+      "name": "lime",
+      "aliases": [
+        "limes"
+      ],
+      "sizes": [
+        "small",
+        "medium",
+        "large",
+        "extra-large",
+        "extra large",
+        "jumbo",
+        "whole",
+        "fresh",
+        "freshly squeezed"
+      ],
+      "whole": true,
+      "parts": [
+        {
+          "name": "juice",
+          "aliases": [
+            "lime juice"
+          ]
+        },
+        {
+          "name": "zest",
+          "aliases": [
+            "lime zest"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mango",
+      "name": "mango"
+    },
+    {
+      "id": "maple syrup",
+      "name": "maple syrup"
+    },
+    {
+      "id": "mayonnaise",
+      "name": "mayonnaise"
+    },
+    {
+      "id": "milk",
+      "name": "milk"
+    },
+    {
+      "id": "mini tortillas",
+      "name": "mini tortillas"
+    },
+    {
+      "id": "miso",
+      "name": "miso"
+    },
+    {
+      "id": "mozzarella and cheddar cheese",
+      "name": "mozzarella and cheddar cheese"
+    },
+    {
+      "id": "mozzarella and cheddar cheese (shredded)",
+      "name": "mozzarella and cheddar cheese (shredded)",
+      "parent": "mozzarella and cheddar cheese"
+    },
+    {
+      "id": "mustard oil",
+      "name": "mustard oil"
+    },
+    {
+      "id": "neutral oil",
+      "name": "neutral oil"
+    },
+    {
+      "id": "nutmeg",
+      "name": "nutmeg"
+    },
+    {
+      "id": "olive oil",
+      "name": "olive oil"
+    },
+    {
+      "id": "olive oil (extra-virgin)",
+      "name": "olive oil (extra-virgin)",
+      "parent": "olive oil"
+    },
+    {
+      "id": "onion powder",
+      "name": "onion powder"
+    },
+    {
+      "id": "onions",
+      "name": "onions",
+      "aliases": [
+        "red onions",
+        "white onions",
+        "yellow onions",
+        "sweet onions",
+        "onion",
+        "yellow onion",
+        "white onion",
+        "red onion",
+        "sweet onion"
+      ],
+      "varieties": [
+        "yellow",
+        "sweet",
+        "white",
+        "red"
+      ]
+    },
+    {
+      "id": "onions (large)",
+      "name": "onions (large)",
+      "parent": "onions"
+    },
+    {
+      "id": "orange zest",
+      "name": "orange zest"
+    },
+    {
+      "id": "oregano",
+      "name": "oregano"
+    },
+    {
+      "id": "oregano (dried)",
+      "name": "oregano (dried)",
+      "parent": "oregano"
+    },
+    {
+      "id": "orzo",
+      "name": "orzo"
+    },
+    {
+      "id": "panko breadcrumbs",
+      "name": "panko breadcrumbs"
+    },
+    {
+      "id": "paprika",
+      "name": "paprika"
+    },
+    {
+      "id": "paprika (ground)",
+      "name": "paprika (ground)",
+      "parent": "paprika"
+    },
+    {
+      "id": "parmesan",
+      "name": "parmesan",
+      "aliases": [
+        "parmesan cheese"
+      ]
+    },
+    {
+      "id": "parmesan rind",
+      "name": "parmesan rind"
+    },
+    {
+      "id": "parsley",
+      "name": "parsley"
+    },
+    {
+      "id": "parsley (curly)",
+      "name": "parsley (curly)",
+      "parent": "parsley"
+    },
+    {
+      "id": "parsnips",
+      "name": "parsnips"
+    },
+    {
+      "id": "pearled barley",
+      "name": "pearled barley"
+    },
+    {
+      "id": "pickle juice",
+      "name": "pickle juice"
+    },
+    {
+      "id": "pickles",
+      "name": "pickles"
+    },
+    {
+      "id": "pinto beans",
+      "name": "pinto beans"
+    },
+    {
+      "id": "pinto beans (canned)",
+      "name": "pinto beans (canned)",
+      "parent": "pinto beans"
+    },
+    {
+      "id": "plain greek yogurt",
+      "name": "plain greek yogurt"
+    },
+    {
+      "id": "plain greek yogurt (thick)",
+      "name": "plain greek yogurt (thick)",
+      "parent": "plain greek yogurt"
+    },
+    {
+      "id": "pomegranate seeds",
+      "name": "pomegranate seeds"
+    },
+    {
+      "id": "powdered sugar",
+      "name": "powdered sugar",
+      "matches": [
+        [
+          "sugar",
+          "powdered"
+        ],
+        [
+          "powdered sugar",
+          "powdered"
+        ]
+      ]
+    },
+    {
+      "id": "red bell pepper",
+      "name": "red bell pepper"
+    },
+    {
+      "id": "red cabbage",
+      "name": "red cabbage"
+    },
+    {
+      "id": "rice",
+      "name": "rice",
+      "cookedRatio": "3"
+    },
+    {
+      "id": "rice (cooked)",
+      "name": "rice (cooked)",
+      "parent": "rice",
+      "cookedRatio": "3"
+    },
+    {
+      "id": "rice vinegar",
+      "name": "rice vinegar"
+    },
+    {
+      "id": "rice wine vinegar",
+      "name": "rice wine vinegar"
+    },
+    {
+      "id": "rosemary",
+      "name": "rosemary"
+    },
+    {
+      "id": "sage",
+      "name": "sage"
+    },
+    {
+      "id": "salmon",
+      "name": "salmon",
+      "quarterPound": true
+    },
+    {
+      "id": "salmon fillets",
+      "name": "salmon fillets",
+      "quarterPound": true
+    },
+    {
+      "id": "salt",
+      "name": "salt",
+      "aliases": [
+        "kosher salt",
+        "table salt"
+      ]
+    },
+    {
+      "id": "salt and black pepper",
+      "name": "salt and black pepper"
+    },
+    {
+      "id": "salt and pepper",
+      "name": "salt and pepper",
+      "covered": [
+        "salt",
+        "black pepper"
+      ]
+    },
+    {
+      "id": "salted butter",
+      "name": "salted butter",
+      "matches": [
+        [
+          "butter",
+          "salted"
+        ],
+        [
+          "salted butter",
+          "salted"
+        ]
+      ],
+      "auto": "stick",
+      "conversions": [
+        {
+          "qty": "1/2",
+          "from": "cup",
+          "toQty": "1",
+          "to": "stick",
+          "approx": false
+        },
+        {
+          "qty": "4",
+          "from": "stick",
+          "toQty": "1",
+          "to": "lb",
+          "approx": false
+        }
+      ]
+    },
+    {
+      "id": "sambal oelek",
+      "name": "sambal oelek"
+    },
+    {
+      "id": "sea salt",
+      "name": "sea salt"
+    },
+    {
+      "id": "sea salt (fine)",
+      "name": "sea salt (fine)",
+      "parent": "sea salt"
+    },
+    {
+      "id": "self-rising flour",
+      "name": "self-rising flour",
+      "matches": [
+        [
+          "flour",
+          "self-rising"
+        ],
+        [
+          "self-rising flour",
+          "self-rising"
+        ]
+      ]
+    },
+    {
+      "id": "sesame oil",
+      "name": "sesame oil"
+    },
+    {
+      "id": "sesame oil (toasted)",
+      "name": "sesame oil (toasted)",
+      "parent": "sesame oil"
+    },
+    {
+      "id": "sesame seeds",
+      "name": "sesame seeds"
+    },
+    {
+      "id": "sesame seeds (toasted)",
+      "name": "sesame seeds (toasted)",
+      "parent": "sesame seeds"
+    },
+    {
+      "id": "shallot",
+      "name": "shallot"
+    },
+    {
+      "id": "shallots",
+      "name": "shallots"
+    },
+    {
+      "id": "smoked paprika",
+      "name": "smoked paprika"
+    },
+    {
+      "id": "sour cream",
+      "name": "sour cream"
+    },
+    {
+      "id": "soy sauce",
+      "name": "soy sauce"
+    },
+    {
+      "id": "sriracha",
+      "name": "sriracha"
+    },
+    {
+      "id": "stock",
+      "name": "stock"
+    },
+    {
+      "id": "sundried tomato pesto",
+      "name": "sundried tomato pesto"
+    },
+    {
+      "id": "sunflower kernels",
+      "name": "sunflower kernels"
+    },
+    {
+      "id": "sunflower kernels (roasted)",
+      "name": "sunflower kernels (roasted)",
+      "parent": "sunflower kernels"
+    },
+    {
+      "id": "sweet chili sauce",
+      "name": "sweet chili sauce"
+    },
+    {
+      "id": "sweet paprika",
+      "name": "sweet paprika"
+    },
+    {
+      "id": "thyme",
+      "name": "thyme"
+    },
+    {
+      "id": "toasted sesame oil",
+      "name": "toasted sesame oil"
+    },
+    {
+      "id": "tofu",
+      "name": "tofu"
+    },
+    {
+      "id": "tofu (extra-firm)",
+      "name": "tofu (extra-firm)",
+      "parent": "tofu"
+    },
+    {
+      "id": "tomato paste",
+      "name": "tomato paste"
+    },
+    {
+      "id": "tomato sauce",
+      "name": "tomato sauce"
+    },
+    {
+      "id": "tomatoes",
+      "name": "tomatoes"
+    },
+    {
+      "id": "tomatoes (canned)",
+      "name": "tomatoes (canned)",
+      "parent": "tomatoes"
+    },
+    {
+      "id": "tomatoes (fire-roasted)",
+      "name": "tomatoes (fire-roasted)",
+      "parent": "tomatoes"
+    },
+    {
+      "id": "turmeric",
+      "name": "turmeric",
+      "aliases": [
+        "turmeric powder"
+      ]
+    },
+    {
+      "id": "twistetti pasta",
+      "name": "twistetti pasta"
+    },
+    {
+      "id": "unsalted butter",
+      "name": "unsalted butter",
+      "aliases": [
+        "butter"
+      ],
+      "matches": [
+        [
+          "butter",
+          "unsalted"
+        ],
+        [
+          "unsalted butter",
+          "unsalted"
+        ]
+      ],
+      "auto": "stick",
+      "conversions": [
+        {
+          "qty": "1/2",
+          "from": "cup",
+          "toQty": "1",
+          "to": "stick",
+          "approx": false
+        },
+        {
+          "qty": "4",
+          "from": "stick",
+          "toQty": "1",
+          "to": "lb",
+          "approx": false
+        }
+      ]
+    },
+    {
+      "id": "unsalted butter (browned)",
+      "name": "unsalted butter (browned)",
+      "parent": "unsalted butter"
+    },
+    {
+      "id": "unsalted chicken stock",
+      "name": "unsalted chicken stock"
+    },
+    {
+      "id": "vanilla extract",
+      "name": "vanilla extract",
+      "aliases": [
+        "vanilla",
+        "vanilla extract or paste",
+        "vanilla extract or vanilla paste"
+      ],
+      "choices": [
+        "paste",
+        "vanilla paste"
+      ]
+    },
+    {
+      "id": "vegetable broth",
+      "name": "vegetable broth"
+    },
+    {
+      "id": "walnuts",
+      "name": "walnuts"
+    },
+    {
+      "id": "water",
+      "name": "water",
+      "aisle": "Pantry",
+      "staple": true,
+      "aliases": [
+        "hot water"
+      ]
+    },
+    {
+      "id": "whipped cream",
+      "name": "whipped cream"
+    },
+    {
+      "id": "white cheddar",
+      "name": "white cheddar"
+    },
+    {
+      "id": "white chocolate",
+      "name": "white chocolate"
+    },
+    {
+      "id": "white chocolate chips",
+      "name": "white chocolate chips"
+    },
+    {
+      "id": "white rice",
+      "name": "white rice",
+      "cookedRatio": "3"
+    },
+    {
+      "id": "white vinegar",
+      "name": "white vinegar"
+    },
+    {
+      "id": "whole milk",
+      "name": "whole milk"
+    },
+    {
+      "id": "whole wheat flour",
+      "name": "whole wheat flour",
+      "matches": [
+        [
+          "flour",
+          "whole wheat"
+        ],
+        [
+          "whole wheat flour",
+          "whole wheat"
+        ]
+      ]
+    },
+    {
+      "id": "whole-grain mustard",
+      "name": "whole-grain mustard"
+    },
+    {
+      "id": "worcestershire sauce",
+      "name": "worcestershire sauce"
+    },
+    {
+      "id": "yeast",
+      "name": "yeast"
+    },
+    {
+      "id": "yellow mustard",
+      "name": "yellow mustard"
+    },
+    {
+      "id": "yellow potatoes",
+      "name": "yellow potatoes"
+    },
+    {
+      "id": "yukon gold potatoes",
+      "name": "yukon gold potatoes"
+    },
+    {
+      "id": "zucchini",
+      "name": "zucchini"
+    },
+    {
+      "id": "zucchini (medium)",
+      "name": "zucchini (medium)",
+      "parent": "zucchini"
+    }
+  ],
+  "rules": {
+    "ignore": [
+      "warm",
+      "cold",
+      "chilled",
+      "softened",
+      "melted",
+      "beaten",
+      "sifted",
+      "packed",
+      "chopped",
+      "minced",
+      "diced",
+      "sliced",
+      "grated",
+      "cubed",
+      "room temperature",
+      "room-temperature",
+      "whisked",
+      "lightly beaten",
+      "washed",
+      "rinsed",
+      "scrubbed",
+      "peeled",
+      "seeded",
+      "deseeded",
+      "stemmed",
+      "cored",
+      "trimmed",
+      "halved",
+      "quartered",
+      "julienned",
+      "zested",
+      "juiced",
+      "drained",
+      "thawed",
+      "divided",
+      "patted dry",
+      "cut up",
+      "snipped",
+      "torn",
+      "shaved",
+      "slivered",
+      "mashed",
+      "crumbled by hand",
+      "cut into pieces",
+      "cut into strips",
+      "cut into chunks",
+      "cooled",
+      "lukewarm",
+      "at room temperature"
+    ],
+    "modifiers": [
+      "very",
+      "slightly",
+      "lightly",
+      "firmly",
+      "finely",
+      "roughly",
+      "freshly",
+      "thinly",
+      "coarsely",
+      "loosely",
+      "evenly",
+      "gently",
+      "partially",
+      "well",
+      "thoroughly",
+      "horizontally",
+      "diagonally",
+      "carefully"
+    ],
+    "purposes": [
+      "slurry",
+      "garnish",
+      "serving",
+      "dusting",
+      "rolling",
+      "greasing",
+      "brushing",
+      "topping",
+      "finishing",
+      "decoration",
+      "frying",
+      "drizzling",
+      "dipping",
+      "coating",
+      "the pan"
+    ],
+    "preserve": [
+      "cold brew",
+      "hot sauce",
+      "ground",
+      "frozen",
+      "dried",
+      "smoked",
+      "canned",
+      "instant",
+      "powdered",
+      "salted",
+      "unsalted",
+      "boneless",
+      "skinless",
+      "low-sodium",
+      "extra-virgin",
+      "raw"
+    ],
+    "conditional": [
+      "hot",
+      "fresh",
+      "roasted",
+      "cooked",
+      "browned",
+      "shredded",
+      "crumbled",
+      "crushed",
+      "boiled",
+      "steamed",
+      "blanched",
+      "toasted",
+      "caramelized",
+      "sauteed",
+      "poached",
+      "fried",
+      "grilled",
+      "baked",
+      "pitted",
+      "deboned",
+      "deveined",
+      "pureed",
+      "strained",
+      "cleaned",
+      "split",
+      "separated",
+      "unsweetened",
+      "large",
+      "small",
+      "medium",
+      "jumbo",
+      "whole",
+      "extra-large",
+      "baby",
+      "heaping",
+      "level",
+      "scant",
+      "rounded",
+      "soft",
+      "hard",
+      "thick",
+      "fine"
+    ],
+    "ignoreForm": [
+      "fresh",
+      "raw",
+      "freshly grated",
+      "zested",
+      "juiced"
+    ]
+  },
+  "overrides": [],
+  "mappings": [],
+  "pantry": []
+}

@@ -1,60 +1,37 @@
-import { ingredientName, shoppingProduct } from "./shopping.ts";
-import type { Recipe } from "./model.ts";
-export type Rat = [bigint, bigint];
-const gcd = (a: bigint, b: bigint): bigint => (b ? gcd(b, a % b) : a);
-export function rat(s: string): Rat {
-  if (!/^\d{1,6}(\/\d{1,6})?$/.test(s))
-    throw Error(
-      "Use a positive whole number or fraction, such as 1/2 (at most six digits per part).",
-    );
-  const [a, b = 1n] = s.split("/").map(BigInt);
-  if (b === 0n) throw Error("Zero denominator");
-  return reduce([a, b]);
-}
-function reduce([a, b]: Rat): Rat {
-  const g = gcd(a, b);
-  return [a / g, b / g];
-}
-export const add = (a: Rat, b: Rat) =>
-  reduce([a[0] * b[1] + b[0] * a[1], a[1] * b[1]]);
-export const mul = (a: Rat, b: Rat) => reduce([a[0] * b[0], a[1] * b[1]]);
-export function fmt([a, b]: Rat) {
-  return b === 1n ? String(a) : a > b ? `${a / b} ${a % b}/${b}` : `${a}/${b}`;
-}
+import {
+  initial,
+  resolver,
+  lineRef,
+  pantryKey,
+  pantryLabel,
+  type Product,
+  type Catalog,
+} from "./shopping.ts";
+import {
+  ceil,
+  add,
+  mul,
+  rat,
+  fmt,
+  reduce,
+  converter,
+  fraction,
+  roundUp,
+  unitName,
+  standardPath,
+  type Rat,
+} from "./measure.ts";
+export { add, mul, rat, fmt, type Rat } from "./measure.ts";
 export { ingredientName } from "./shopping.ts";
-const ceil = ([n, d]: Rat): Rat => [(n + d - 1n) / d, 1n];
-const lemonNote =
-  "Allow about 3 tbsp (45 ml) juice per lemon. Juice and zest can share lemons within a recipe.";
+import type { Recipe } from "./model.ts";
 const zero: Rat = [0n, 1n];
-const units: Record<string, [string, string]> = {
-  tsp: ["tsp", "1"],
-  tbsp: ["tsp", "3"],
-  cup: ["tsp", "48"],
-  oz: ["oz", "1"],
-  lb: ["oz", "16"],
-  g: ["oz", "100000/2834952"],
-  kg: ["oz", "100000000/2834952"],
-  ml: ["floz", "100000/2957353"],
-  l: ["floz", "100000000/2957353"],
-};
-const unitNames: Record<string, string> = {
-  each: "",
-  cans: "can",
-  packages: "package",
-  bags: "bag",
-  cloves: "clove",
-  teaspoon: "tsp",
-  teaspoons: "tsp",
-  tablespoon: "tbsp",
-  tablespoons: "tbsp",
-  cups: "cup",
-  grams: "g",
-  gram: "g",
-  kilograms: "kg",
-  ounces: "oz",
-  pounds: "lb",
-  lbs: "lb",
-  milliliters: "ml",
+export type Origin = {
+  ref: string;
+  source: string;
+  form: string;
+  line: string;
+  title: string;
+  part: string;
 };
 type Contribution = {
   title: string;
@@ -63,6 +40,8 @@ type Contribution = {
   overlap?: string;
 };
 export type Grocery = {
+  product: Product;
+  origins: Origin[];
   sources: Contribution[];
   notes: string[];
   key: string;
@@ -90,13 +69,6 @@ export function buyingDetails(value: string) {
         ),
     )
     .join("; ");
-}
-function isMeat(name: string) {
-  return (
-    /\b(beef|chicken|turkey|pork|lamb|veal|venison|sausage|salmon|tuna|cod|shrimp|fish|steak|bacon)\b/.test(
-      name,
-    ) && !/\b(broth|stock|paste|sauce|seasoning|bouillon)\b/.test(name)
-  );
 }
 function amountLabel(unit: string, a: Amount, meat: boolean) {
   let q = a.quantity,
@@ -171,71 +143,74 @@ export function kitchenVolume(q: Rat) {
   return pieces.join(" + ");
 }
 
-function purchaseAmount(
-  name: string,
-  unit: string,
-  q: Rat,
-  notes: Set<string>,
-) {
-  if (name === "eggs" && !unit && q[0] > 0n && q[0] % (12n * q[1]) === 0n) {
-    notes.add(fmt(q) + " eggs total");
+function purchaseAmount(p: Product, unit: string, q: Rat, notes: Set<string>) {
+  if (p.plain) return unit === "tsp" ? kitchenVolume(q) : undefined;
+  if (p.auto === "dozen" && !unit && q[0] > 0n && q[0] % (12n * q[1]) === 0n) {
+    notes.add(fmt(q) + " " + p.name + " total");
     return fmt(mul(q, [1n, 12n])) + " dozen";
   }
   if (unit !== "tsp") return;
   const volume = kitchenVolume(q);
-  if (name === "unsalted butter" || name === "salted butter") {
-    const sticks = mul(q, [1n, 24n]);
-    if (sticks[1] <= 4n) {
-      notes.add(volume + " total at 1/2 cup per US stick");
-      return fmt(sticks) + (sticks[0] > sticks[1] ? " sticks" : " stick");
-    }
-  }
-  const grams =
-    name === "all-purpose flour"
-      ? 125n
-      : name === "granulated sugar"
-        ? 200n
-        : 0n;
-  if (grams && q[0] >= 48n * q[1]) {
-    const pounds = mul(q, [grams * 100000n, 48n * 45359237n]);
-    const tenths = ceil(mul(pounds, [10n, 1n]))[0];
-    notes.add(
-      volume + " total at about " + grams + " g per cup, rounded up to 0.1 lb",
-    );
-    return (
-      "~" +
-      String(tenths / 10n) +
-      (tenths % 10n ? "." + (tenths % 10n) : "") +
-      " lb"
-    );
-  }
-  return volume;
+  const target = p.auto === "weight" ? "lb" : p.auto === "stick" ? "stick" : "";
+  const route = target && converter(p.conversions)(unit, target);
+  if (!route) return volume;
+  const value = mul(q, route.factor);
+  if (
+    (target === "stick" && value[1] > 4n) ||
+    (target === "lb" && q[0] < 48n * q[1])
+  )
+    return volume;
+  notes.add(
+    volume +
+      " total. " +
+      route.steps.join(", ") +
+      (target === "lb" ? ", rounded up to 0.1 lb" : ""),
+  );
+  const prefix = route.approx ? "~" : "";
+  if (target === "stick")
+    return prefix + fmt(value) + (value[0] > value[1] ? " sticks" : " stick");
+  return (
+    prefix +
+    Number(roundUp(value, "0.1")[0]) / Number(roundUp(value, "0.1")[1]) +
+    " lb"
+  );
 }
 
 export function groceries(
-  selected: { recipe: Recipe; multiplier: string }[],
+  selected: { id?: string; recipe: Recipe; multiplier: string }[],
   atHome: string[] = [],
   mode: boolean | "shopping" = false,
   matchedPantry?: Set<string>,
+  catalog: Catalog = initial,
 ): Grocery[] {
   const shopping = mode === "shopping";
   const estimate = mode === true;
-  const omitted = new Set(atHome.map(ingredientName));
+  const resolve = resolver(catalog);
+  const omitted = new Set(
+    atHome.map((v) => {
+      if (catalog.pantry.includes(v)) return v;
+      const { p, part } = resolve(v);
+      return pantryKey(p.id, part);
+    }),
+  );
   const map = new Map<
     string,
     {
       canonical: string;
-      form: string;
       amounts: Map<string, Amount>;
       extras: Set<string>;
       aisle: string;
       pantry: boolean;
       hints: Set<string>;
+      componentEstimate: boolean;
+      approxUnits: Set<string>;
+      product: Product;
+      origins: Origin[];
       sources: Contribution[];
       notes: Set<string>;
     }
   >();
-  for (const { recipe, multiplier } of selected) {
+  for (const { id, recipe, multiplier } of selected) {
     const scale = rat(multiplier);
     if (scale[0] <= 0n || Number(scale[0]) / Number(scale[1]) > 100)
       throw Error("Multiplier must be positive and at most 100.");
@@ -245,79 +220,75 @@ export function groceries(
     for (const group of recipe.ingredients)
       for (const i of group.items) {
         const source = i.canonical.toLowerCase().trim();
-        const {
-          canonical,
-          item,
-          part,
-          form: productForm,
-        } = shoppingProduct(
+        const ref = lineRef(id || recipe.title, i.id || "");
+        const { p, part } = resolve(
           source,
           i.form,
           [i.line, i.qualifier, i.preparation].join(" "),
+          ref,
         );
-        let form = productForm;
-        const stocked = omitted.has(item)
-          ? item
-          : omitted.has(canonical)
-            ? canonical
-            : "";
-        if (stocked) {
-          matchedPantry?.add(stocked);
+        const canonical = p.name;
+        const covered = [
+          pantryKey(p.id, part),
+          pantryKey(p.id),
+          ...(p.parent ? [pantryKey(p.parent)] : []),
+        ].find((k) => omitted.has(k));
+        if (covered) {
+          matchedPantry?.add(pantryLabel(catalog, covered));
           continue;
         }
         if (
-          canonical === "salt and pepper" &&
-          omitted.has("salt") &&
-          omitted.has("black pepper")
+          p.covered?.length &&
+          p.covered.every((v) => omitted.has(pantryKey(v)))
         ) {
-          matchedPantry?.add("salt");
-          matchedPantry?.add("black pepper");
+          p.covered.forEach((v) =>
+            matchedPantry?.add(pantryLabel(catalog, pantryKey(v))),
+          );
           continue;
         }
-        const cookedRice =
-          /\brice$/.test(canonical) &&
-          (/^(cooked|steamed|boiled)$/.test(form) ||
+        const preparedYield =
+          p.cookedRatio &&
+          (/^(cooked|steamed|boiled)$/.test(i.form) ||
             /^(cooked|steamed|boiled)$/.test(i.qualifier ?? ""));
-        if (
-          (estimate && cookedRice) ||
-          (/\brice$/.test(canonical) && /^(raw|uncooked|dry)$/.test(form))
-        )
-          form = "";
-        const onionVariety =
-          canonical === "onions"
-            ? (source.match(/^(red|white|yellow|sweet) onions?$/)?.[1] ??
-              "unspecified")
-            : "";
-        if (canonical === "onions") form = "";
-        if (cookedRice && !estimate) form = "cooked";
+        const variety = p.varieties
+          ? p.varieties.find((v) => source.startsWith(v + " ")) || "unspecified"
+          : "";
         const alternatives = (i.alternatives ?? []).filter(
-          (alt) =>
-            !(
-              canonical === "vanilla extract" && /^(vanilla )?paste$/i.test(alt)
-            ),
+          (alt) => !p.choices?.includes(alt.toLowerCase()),
         );
         const key = JSON.stringify([
-          canonical,
-          form,
-          i.packageSize || "",
-          !!i.quantity,
-          alternatives,
+          p.id,
+          "",
+          p.group ? "" : i.packageSize || "",
+          p.group || !!i.quantity,
+          p.group ? [] : alternatives,
         ]);
         let row = map.get(key);
         if (!row) {
           row = {
             canonical,
-            form,
+            product: p,
+            origins: [],
             amounts: new Map(),
             extras: new Set(),
-            aisle: i.aisle,
+            aisle: p.aisle || i.aisle,
             pantry: i.pantry,
             hints: new Set(),
+            componentEstimate: false,
+            approxUnits: new Set(),
             sources: [],
             notes: new Set(),
           };
           map.set(key, row);
         }
+        row.origins.push({
+          ref,
+          source,
+          form: i.form,
+          line: i.line,
+          title: recipe.title,
+          part,
+        });
         if (shopping) {
           let contribution = contributions.get(key);
           if (!contribution) {
@@ -348,54 +319,101 @@ export function groceries(
                   .join(" ")
               : i.line,
           );
-          if (part && canonical === "eggs")
-            row.notes.add(
-              "Within each recipe, add whole eggs to the larger count of whites or yolks.",
-            );
+          if (part && p.auto === "dozen")
+            row.notes.add("Parts share whole items within this recipe only.");
         }
         let originalUnit = (i.unit ?? "").toLowerCase().trim();
         if (
-          originalUnit.replace(/s$/, "") === canonical.replace(/s$/, "") ||
+          [p.id, p.name, ...(p.aliases ?? [])].some(
+            (n) =>
+              originalUnit.replace(/s$/, "") ===
+              n.toLowerCase().replace(/s$/, ""),
+          ) ||
           (part && originalUnit.replace(/s$/, "") === part)
         )
           originalUnit = "";
-        const normalized = Object.hasOwn(unitNames, originalUnit)
-          ? unitNames[originalUnit]
-          : originalUnit;
-        let [unit, factor] = Object.hasOwn(units, normalized)
-          ? units[normalized]
-          : [normalized, "1"];
-        if (!estimate && ["g", "kg", "ml", "l"].includes(normalized)) {
-          unit = ["g", "kg"].includes(normalized) ? "g" : "ml";
-          factor = ["kg", "l"].includes(normalized) ? "1000" : "1";
-        }
+        const normalized = unitName(originalUnit);
+        let unit = ["quart", "pint", "whole"].includes(originalUnit)
+          ? originalUnit
+          : normalized === "each"
+            ? ""
+            : normalized;
         let conversion: Rat = [1n, 1n];
-        // Shopping estimates: one clove = 1/2 tsp minced; one lemon = 3 tbsp juice.
-        if (estimate && canonical === "garlic" && unit === "tsp") {
-          unit = "clove";
-          conversion = [2n, 1n];
-        }
+        const component = p.parts?.find((v) => v.name === part);
+        const yieldRule =
+          component?.metric && ["ml", "l"].includes(unit)
+            ? {
+                qty: component.metric,
+                from: "ml",
+                toQty: "1",
+                to: "each",
+                approx: true,
+              }
+            : component?.yield;
+        const destination = shopping
+          ? p.unit
+          : estimate
+            ? p.estimateUnit
+            : undefined;
         if (
-          (estimate || shopping) &&
-          part === "juice" &&
-          (unit === "tsp" || unit === "floz" || unit === "ml") &&
-          canonical === "lemon"
+          (shopping || estimate) &&
+          yieldRule &&
+          unit &&
+          standardPath(unit, yieldRule.from)
         ) {
-          conversion =
-            unit === "tsp" ? [1n, 9n] : unit === "ml" ? [1n, 45n] : [2n, 3n];
-          if (shopping) row.notes.add(lemonNote);
+          const ratio = converter([yieldRule])(unit, "each")!;
+          conversion = ratio.factor;
           unit = "";
+          if (shopping) {
+            row.notes.add(
+              ratio.steps.join(", ") +
+                " for " +
+                part +
+                ". Parts can share one item within a recipe.",
+            );
+            row.componentEstimate ||= ratio.approx;
+          }
+        } else if (destination && !part && !(p.parts?.length && !unit)) {
+          const route = converter(p.conversions)(unit, destination);
+          if (route) {
+            conversion = route.factor;
+            unit =
+              unitName(destination) === "each" ? "" : unitName(destination);
+            route.steps.forEach((step) => row.notes.add(step));
+            if (route.approx) row.approxUnits.add(unit);
+          } else
+            row.notes.add(
+              "No conversion from " +
+                normalized +
+                " to " +
+                destination +
+                ". Kept separately.",
+            );
+        } else {
+          const base = {
+            cup: "tsp",
+            tbsp: "tsp",
+            lb: "oz",
+            kg: estimate ? "oz" : "g",
+            g: estimate ? "oz" : "g",
+            l: estimate ? "fl oz" : "ml",
+            ml: estimate ? "fl oz" : "ml",
+          } as Record<string, string>;
+          if (Object.hasOwn(base, unit)) {
+            const target = base[unit];
+            conversion = standardPath(unit, target)!.factor;
+            unit = target;
+          }
         }
-        // Cooked rice yields approximately three times its dry volume/weight.
-        if (estimate && cookedRice && ["tsp", "oz"].includes(unit))
-          conversion = mul(conversion, [1n, 3n]);
+        if (estimate && preparedYield && ["tsp", "oz"].includes(unit))
+          conversion = mul(conversion, [1n, BigInt(p.cookedRatio!)]);
         const pair = part && unit === "";
-        const suffix = onionVariety || (!pair && part);
+        const suffix = variety || (!pair && part);
         const amountKey = suffix ? unit + "|" + suffix : unit;
         if (i.quantity) {
           const q = mul(
             mul(factorRat(i.maxQuantity ?? i.quantity), scale),
-            mul(factorRat(factor), conversion),
+            conversion,
           );
           if (pair) {
             const parts = pairs.get(key) ?? new Map<string, Rat>();
@@ -417,11 +435,11 @@ export function groceries(
         }
         if (i.qualifier) {
           const detail =
-            canonical === "onions" ||
+            p.varieties ||
             /^(room temperature|zest only|juice only|for slurry)$/i.test(
               i.qualifier,
             ) ||
-            (cookedRice && /^(cooked|steamed|boiled)$/.test(i.qualifier))
+            (preparedYield && /^(cooked|steamed|boiled)$/.test(i.qualifier))
               ? ""
               : buyingDetails(i.qualifier);
           if (detail) row.extras.add(detail);
@@ -437,10 +455,10 @@ export function groceries(
           row.hints.add(i.storeHint);
       }
     for (const [key, parts] of pairs) {
-      const { amounts, canonical } = map.get(key)!;
+      const { amounts, canonical, product } = map.get(key)!;
       // Keep fruit counts for a single use distinct from measured juice on the exact list.
       const countKey =
-        !shopping && !estimate && canonical !== "eggs" && parts.size === 1
+        !shopping && !estimate && product.auto !== "dozen" && parts.size === 1
           ? "|" + [...parts.keys()][0]
           : "";
       let needed = zero;
@@ -449,7 +467,8 @@ export function groceries(
       }
       if (shopping && parts.size > 1) {
         const count = ceil(needed);
-        const noun = canonical === "eggs" ? "egg" : canonical;
+        const noun =
+          product.aliases?.find((a) => a + "s" === canonical) ?? canonical;
         contributions.get(key)!.overlap =
           fmt(count) +
           " " +
@@ -471,25 +490,18 @@ export function groceries(
   }
   return [...map]
     .map(([key, r]) => {
-      const name = [
-        r.canonical,
-        r.form && r.form !== "raw" ? `(${r.form})` : "",
-      ]
-        .filter(Boolean)
-        .join(" ");
+      const name = r.canonical;
       const quantity = [...r.amounts]
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([key, a]) => {
-          const [unit, variety] = key.split("|");
-          if (!unit && (variety === "juice" || variety === "zest"))
+          let [unit, variety] = key.split("|");
+          if (!unit && r.product.parts?.some((x) => x.name === variety))
             return variety + " of " + fmt(a.quantity);
           // Round remaining fractional whole items for purchase.
           if (
             (estimate || shopping) &&
-            ((["lemon", "lime", "eggs"].includes(r.canonical) &&
-              unit === "" &&
-              !variety) ||
-              (estimate && r.canonical === "garlic" && unit === "clove"))
+            ((r.product.whole && unit === "" && !variety) ||
+              (estimate && unit === r.product.estimateUnit))
           ) {
             a = {
               ...a,
@@ -498,37 +510,82 @@ export function groceries(
               approx: false,
             };
           }
-          const purchase =
-            shopping && !variety && !r.form
-              ? purchaseAmount(r.canonical, unit, a.quantity, r.notes)
+          const preferred = shopping && r.product.unit;
+          if (preferred && !unit && r.product.parts?.length && !variety) {
+            const route = converter(r.product.conversions)("each", preferred);
+            if (route) {
+              unit = preferred === "each" ? "" : preferred;
+              a = {
+                ...a,
+                quantity: mul(a.quantity, route.factor),
+                max: mul(a.max, route.factor),
+              };
+              route.steps.forEach((step) => r.notes.add(step));
+              if (route.approx || r.componentEstimate) r.approxUnits.add(unit);
+            } else
+              r.notes.add(
+                "No conversion from each to " +
+                  preferred +
+                  ". Kept separately.",
+              );
+          }
+          const converted = preferred && unitName(unit) === preferred;
+          if (converted && r.product.round) {
+            const rounded = roundUp(a.quantity, r.product.round);
+            if (fmt(rounded) !== fmt(a.quantity))
+              r.notes.add(
+                "Rounded up to multiples of " +
+                  r.product.round +
+                  " " +
+                  preferred,
+              );
+            a = { ...a, quantity: rounded, max: rounded };
+          }
+          const decimal = converted && a.quantity[1] > 16n;
+          const display =
+            converted && r.product.round?.includes(".")
+              ? (Number(a.quantity[0]) / Number(a.quantity[1])).toFixed(
+                  r.product.round.split(".")[1].length,
+                )
+              : decimal
+                ? Number(
+                    (Number(a.quantity[0]) / Number(a.quantity[1])).toPrecision(
+                      4,
+                    ),
+                  ).toString()
+                : fmt(a.quantity);
+          const purchase = converted
+            ? display + (unit ? " " + unit : "")
+            : shopping && !variety && !preferred && !r.product.parent
+              ? purchaseAmount(r.product, unit, a.quantity, r.notes)
               : undefined;
           const approximate =
-            shopping &&
-            r.canonical === "lemon" &&
-            !unit &&
-            !variety &&
-            r.notes.has(lemonNote);
+            decimal ||
+            r.approxUnits.has(unit) ||
+            (!unit && r.componentEstimate);
           return (
             (approximate ? "~" : "") +
             (purchase ??
-              amountLabel(unit, a, estimate && isMeat(r.canonical))) +
+              amountLabel(unit, a, estimate && !!r.product.quarterPound)) +
             (variety ? " " + variety : "")
           );
         })
-        .join(r.canonical === "onions" ? ", " : " + ");
+        .join(r.product.varieties ? ", " : " + ");
       const details = [...r.extras].join("; ");
       const label =
         name +
-        (quantity ? (r.canonical === "onions" ? " - " : ", ") + quantity : "") +
+        (quantity ? (r.product.varieties ? " - " : ", ") + quantity : "") +
         (details ? (quantity ? " \u2014 " : ", ") + details : "");
       return {
         key,
+        product: r.product,
+        origins: r.origins,
         sources: r.sources,
         notes: [...r.notes],
         label,
-        aisle: r.canonical === "water" ? "Pantry" : r.aisle,
-        pantry: r.pantry || r.canonical === "water",
-        storeHint: [...r.hints].join("; ") || undefined,
+        aisle: r.aisle,
+        pantry: r.pantry || !!r.product.staple,
+        storeHint: r.product.store || [...r.hints].join("; ") || undefined,
       };
     })
     .sort(

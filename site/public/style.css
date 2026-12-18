@@ -49,3 +49,30 @@ h1,h2,p,li,a{overflow-wrap:anywhere}
   .grocery-breakdown p{font-size:.8rem}
 }
 @media print{.grocery-item summary{display:block;list-style:none}.grocery-item summary::-webkit-details-marker{display:none}}
+
+.ga{font: .88rem/1.5 system-ui;color:#223c34}
+.ga:has(>[data-op=open]){display:flex;justify-content:flex-end;margin:-56px 0 20px}
+.ga h2,.ga h3{font-family:Georgia,serif;margin:.8em 0}
+.ga button{font-size:.8rem;min-height:38px;padding:8px 14px}
+.ga input:not([type=checkbox],[type=radio]),.ga select,.ga textarea{font:inherit;max-width:100%;width:100%;min-width:0;padding:.6rem;background:white;border:1px solid #b8c9be;border-radius:7px;color:inherit}
+.ga label{display:block;margin:.5rem 0;font:inherit}
+.ga input[type=checkbox],.ga input[type=radio]{width:18px;height:18px;vertical-align:middle;accent-color:#245c48;flex:none}
+.ga-bar,.ga-tabs,.ga-actions,.ga-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.ga-bar,.ga-row{justify-content:space-between}
+.ga-bar{margin:.75rem 0}
+.ga-bar input[type=search]{flex:1 1 180px}
+.ga-tabs{border-bottom:1px solid #cbd9d0;padding-bottom:14px}
+.ga-row{padding:.7rem 0;border-bottom:1px solid #dbe3dc;overflow-wrap:anywhere}
+.ga-row>label,.ga label.ga-row{display:flex;align-items:center;justify-content:flex-start;gap:12px;flex:1 1 260px;margin:0}
+.ga-row small{display:block;color:#516557;margin-top:.25em}
+.ga-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}
+.ga-rule,.ga fieldset,#ga-message:not(:empty){background:#eff4eb;padding:14px;border:1px solid #d6e2d3;border-radius:10px;margin:12px 0;min-width:0}
+.ga-rule .ga-rule{background:#fff}
+.ga form{max-width:900px}
+.ga [data-kind=edit] h3{border-top:1px solid #d6ded8;padding-top:1em}
+.ga [data-kind=edit] h3:first-child{border:0}
+.ga [type=submit]{min-width:150px}
+#ga-message:not(:empty){position:sticky;top:6px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
+@media(max-width:640px){.ga:has(>[data-op=open]){margin:0 0 10px;justify-content:flex-start}.ga-actions{padding-left:30px}.ga button{font-size:14px;padding:8px 10px}.ga-grid{gap:0}.ga-tabs button{flex:1 1 40%}}
+
+.ga-selectbar{position:sticky;top:0;background:#fcfcf8;z-index:1;padding:5px 0;border-bottom:1px solid #d6ded8}

@@ -15,6 +15,13 @@
       "when": 1797284903076,
       "tag": "0001_dry_micromax",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797567445547,
+      "tag": "0002_wealthy_gateway",
+      "breakpoints": true
     }
   ]
 }

@@ -1,3 +1,6 @@
+import { readCatalog, commit } from "../../book/grocery-store.ts";
+import { resolver, assign, lineRef, norm } from "../../book/shopping.ts";
+import { current } from "../../book/catalog.ts";
 import { photos } from "../../book/photos.ts";
 import {
   link,
@@ -139,6 +142,119 @@ export async function call(
       actor = await digest(headers.get("oai-authenticated-user-id")!),
       hash = await digest([actor, name, a]),
       url = (r: Recipe) => base + link(r);
+    if (name.includes("grocery_") || name === "list_unrecognized_ingredients") {
+      const { catalog, revision } = await readCatalog(db);
+      const resolve = resolver(catalog);
+      const active = catalog.products.filter((p) => !p.into);
+      const result = { status: "ok", catalogRevision: revision };
+      if (name === "search_grocery_products") {
+        const match = resolve(a.query, a.form);
+        return {
+          ...result,
+          match: match.known
+            ? { productId: match.p.id, name: match.p.name, part: match.part }
+            : null,
+          products: active
+            .filter((p) =>
+              [
+                p.name,
+                ...(p.aliases ?? []),
+                ...(p.parts?.flatMap((x) => x.aliases) ?? []),
+              ].some((s) => norm(s).includes(norm(a.query))),
+            )
+            .slice(0, 20)
+            .map((p) => ({ id: p.id, name: p.name })),
+        };
+      }
+      if (name === "list_unrecognized_ingredients") {
+        const list = (await rows(db, current)).flatMap((r) =>
+          r.ingredientGroups.flatMap((g) =>
+            g.ingredients.flatMap((i) => {
+              const v = product(i),
+                hit = resolve(v.canonical, v.form, i.line, lineRef(r.id, i.id));
+              return hit.known
+                ? []
+                : [
+                    {
+                      recipeId: r.id,
+                      title: r.title,
+                      revision: r.revision,
+                      ingredientId: i.id,
+                      line: i.line,
+                      proposed: hit.p.name,
+                    },
+                  ];
+            }),
+          ),
+        );
+        const offset = a.cursor ?? 0;
+        return {
+          ...result,
+          total: list.length,
+          items: list.slice(offset, offset + 30),
+          cursor: list.length > offset + 30 ? offset + 30 : null,
+        };
+      }
+      const p = active.find((p) => p.id === a.productId);
+      if (name === "get_grocery_product") {
+        if (!p) fail("not_found", "productId", "Search for a product.");
+        return { ...result, product: p };
+      }
+      const requestKey = a.requestId + ":" + hash;
+      const prior = await db
+        .prepare(
+          "SELECT revision,requestId FROM groceryCatalog WHERE substr(requestId,1,length(requestId)-65)=?",
+        )
+        .bind(a.requestId)
+        .first<{ revision: number; requestId: string }>();
+      if (prior && prior.requestId !== requestKey)
+        fail("revision_conflict", "requestId", "Request ID was already used.");
+      const receipt = (n: number) => ({
+        status: "ok",
+        catalogRevision: n,
+        receipt: { requestId: a.requestId, operation: name, revision: n },
+      });
+      if (prior) return receipt(prior.revision);
+      if (!p) fail("not_found", "productId", "Search for a product.");
+      const [r] = await rows(db, current + " AND recipeId=?", a.recipeId);
+      if (
+        !r ||
+        r.revision !== a.expectedRevision ||
+        revision !== a.expectedCatalogRevision
+      )
+        fail(
+          "revision_conflict",
+          "expectedRevision",
+          "Read recipe and catalog again.",
+        );
+      const item = r.ingredientGroups
+        .flatMap((g) => g.ingredients)
+        .find((i) => i.id === a.ingredientId);
+      if (!item) fail("not_found", "ingredientId", "Check ingredient ID.");
+      const v = product(item);
+      assign(
+        catalog,
+        lineRef(r.id, item.id),
+        v.canonical,
+        v.form,
+        p.id,
+        a.scope === "matching_names",
+      );
+      const saved = await commit(
+        db,
+        revision,
+        catalog,
+        "Mapped " + v.canonical + " to " + p.name,
+        requestKey,
+      );
+      if (!saved)
+        fail(
+          "revision_conflict",
+          "expectedCatalogRevision",
+          "Read the latest catalog.",
+        );
+      return receipt(saved.revision);
+    }
     if (name === "get_recipe_version") {
       if (a.revision) {
         const [record] = await rows(
@@ -391,6 +507,26 @@ export async function call(
       if (r.photos?.some((photo) => !Object.hasOwn(photos, photo.path)))
         fail("validation_error", "photos", "Select a bundled photo asset.");
       validateRecord(r);
+      if (name === "create_recipe" || name === "update_recipe") {
+        const resolve = resolver((await readCatalog(db)).catalog);
+        const pending = new Set<string>();
+        for (const g of r.ingredientGroups)
+          for (const i of g.ingredients) {
+            const v = product(i);
+            const hit = resolve(
+              v.canonical,
+              v.form,
+              [i.line, i.qualifier, i.preparation].join(" "),
+              lineRef(r.id, i.id),
+            );
+            if (!hit.known) pending.add(hit.p.name);
+          }
+        if (pending.size)
+          warnings.push(
+            "Available in Grocery Admin for review: " +
+              [...pending].slice(0, 20).join(", "),
+          );
+      }
       const result = {
         receipt: {
           requestId: a.requestId,

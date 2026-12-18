@@ -182,6 +182,18 @@ export const inputs = {
     ...target,
     restoreRevision: z.number().int().positive(),
   }),
+  search_grocery_products: z.strictObject({ query: title, form: hint }),
+  get_grocery_product: z.strictObject({ productId: text }),
+  list_unrecognized_ingredients: z.strictObject({
+    cursor: z.number().int().nonnegative().optional(),
+  }),
+  update_grocery_mapping: z.strictObject({
+    ...target,
+    ingredientId: id,
+    productId: text,
+    expectedCatalogRevision: z.number().int().positive(),
+    scope: z.enum(["ingredient", "matching_names"]),
+  }),
 };
 export const tools = Object.entries(inputs).map(([name, schema], i) => ({
   name,
@@ -191,20 +203,24 @@ export const tools = Object.entries(inputs).map(([name, schema], i) => ({
     [
       "Search by title, tag or ingredient. Ask for clarification on ambiguous results.",
       "Read complete recipe with IDs and revision before editing.",
-      "Create from supplied content. Set intentionalVariant only for an explicitly requested copy. Preserve lines and attribution. Never use to retry an edit.",
+      "Create from supplied content. Use search_grocery_products for unfamiliar items. Keep the original line, put preparation in preparation, and retain meaningful form and component details. Set intentionalVariant only for an explicitly requested copy. Preserve lines and attribution. Never use to retry an edit.",
       "Edit only requested fields by stable ID. On conflict reread and confirm intent.",
       "Append one dated cooking note without replacing recipe content.",
       "List active recipes by page or use deleted=true to locate soft-deleted IDs.",
       "List revisions newest first or read one exact revision, including deleted records.",
       "Soft-delete only after explicit user intent and confirmation of exact ID and revision.",
       "Restore a specified live revision as a new revision, preserving all notes. Require explicit intent.",
+      "Resolve an ingredient and find matching grocery products before adding a recipe. Include the component in the name.",
+      "Read a grocery product, component yields, aliases and conversions.",
+      "Find unmapped ingredients in active recipes.",
+      "Change a mapping only when requested. Read the recipe and product first. expectedRevision is the recipe revision. Use ingredient for this one line, matching_names only for an explicit global rule.",
     ][i] +
-    ([2, 3, 4, 7, 8].includes(i)
+    ([2, 3, 4, 7, 8, 12].includes(i)
       ? " Generate a unique requestId and reuse it for identical retries."
       : ""),
   annotations: {
-    readOnlyHint: [0, 1, 5, 6].includes(i),
-    destructiveHint: [3, 7, 8].includes(i),
+    readOnlyHint: [0, 1, 5, 6, 9, 10, 11].includes(i),
+    destructiveHint: [3, 7, 8, 12].includes(i),
     idempotentHint: true,
     openWorldHint: false,
   },

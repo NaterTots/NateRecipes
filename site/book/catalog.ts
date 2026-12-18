@@ -95,6 +95,7 @@ export function display(r: Recipe, origin: string): RecordRecipe {
             range = q && "min" in q ? q : null;
           return {
             ...product(i),
+            id:i.id,
             line: i.line,
             quantity: number(q && "min" in q ? q.min : q),
             maxQuantity: number(range?.max ?? null),

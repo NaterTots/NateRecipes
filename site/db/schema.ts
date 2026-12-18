@@ -50,3 +50,11 @@ export const products = sqliteTable(
     index("by_product").on(t.canonical, t.form, t.seq),
   ],
 );
+
+export const groceryCatalog = sqliteTable("groceryCatalog", {
+  revision: integer().primaryKey(),
+  at: text().notNull(),
+  action: text().notNull(),
+  snapshot: text().notNull(),
+  requestId: text().unique(),
+});

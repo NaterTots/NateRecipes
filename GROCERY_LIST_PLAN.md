@@ -1,6 +1,6 @@
 # Grocery List roadmap
 
-**Updated December 17, 2026. Phases 1 and 2 are live. Phase 3 is next.**
+**Updated December 17, 2026. Phases 1 through 3 are live.**
 
 The goal is one useful shopping list across recipes, with the original ingredient lines preserved for cooking. These phases track Grocery List improvements independently of the site migration in [STATUS.md](STATUS.md).
 
@@ -41,14 +41,29 @@ Also check one white and one yolk together (1 egg) and in separate recipes (2 eg
 - [x] Expand each row to see contributing recipes, scaled amounts, ranges and within-recipe overlaps.
 - [x] Verify the five recipes on the live mobile layout, including scaling, exclusions, Keep text and generated PDF. Regression tests cover fractional batches, ranges, mixed units, pantry matching and overlaps.
 
-## Phase 3 — Capture shopping information when recipes are added
+## Phase 3 — Grocery admin and ingredient catalog
 
-**Next.** Improve future recipe creation and editing while keeping older recipes usable.
+**Deployed December 17, 2026.** Sites version 24, source commit `28d927d95573b2630f29c1538748ea659c2a6393`. The migration retained all recipe revisions and 43 pantry entries. The live catalog started at revision 5 with 253 products including form-specific variants.
 
-- [ ] Define optional structured fields for shopping product, component, size and preparation. Reuse existing recipe fields where possible and preserve the original line.
-- [ ] Let recipe authors override ambiguous product choices. AI-assisted suggestions during entry are an option. Grocery generation should stay deterministic and work without an AI call.
-- [ ] Give explicit shopping choices precedence over inferred defaults. Keep Phase 1 normalization as the fallback for existing and manually entered recipes.
-- [ ] Test creation, editing, import, export and restore with and without the new fields. Verify equivalent old and new recipes produce the same list.
+### Using Admin Config
+
+Open [Grocery List](https://recipes.naterworks.chatgpt.site/groceries). If needed, use **Owner sign-in** under Shopping notes. **Admin Config** appears for the signed-in owner. Changes affect the shared shopping experience. Selected recipes, scales and checkbox exclusions stay local to each browser.
+
+- **Current list** includes pantry items so you can add or remove them directly. Check two or more rows and choose **Combine selected**. Use an existing destination to keep its conversions, or type a new name. Choose all recipes or the selected lines only.
+- **Edit** changes the shopping name, aliases, aisle, store, preferred unit and rounding. Enter a unit such as lb for automatic mass conversion. Add a product conversion for volume to weight, such as 1 cup to 125 g. Set whole-product yields under Components. For example, lemon juice uses 3 tbsp per fruit with an optional 45 ml metric yield.
+- **Separate selected lines** moves checked recipe contributions to another product. This defaults to only those lines. A global separation matches the ingredient name and form in other recipes too.
+- **All ingredients** includes products outside the meal plan. Use **Unconfigured only** to review new names. Unrecognized ingredients stay on the shopping list.
+- **Rules** edits preparation vocabulary and lets you remove saved mappings or exceptions. Conditional words are retained unless a more specific product rule applies.
+- **History** shows the latest 50 revisions. Undo restores the preceding snapshot. Restoring history creates a new revision of both the pantry and catalog. Recipe text stays unchanged.
+
+### Implementation and checks
+
+- [x] **3A** The additive D1 migration creates `groceryCatalog`. Each revision is one atomic snapshot of products, aliases, rules, conversions, component yields, overrides and pantry membership. The initial import reads [seed data](site/book/grocery-seed.json) and the existing pantry once. Editing the seed does not change a populated database. Earlier pantry rows are retained for backups.
+- [x] **3B** [Resolution](site/book/shopping.ts) matches individual recipe and ingredient IDs, global name/form mappings, then product names and aliases with preparation cleanup. [Unit conversion](site/book/measure.ts) chains compatible units, rejects conflicting ratios and preserves incompatible quantities separately.
+- [x] **3C–3E** [Owner controls](site/book/grocery-admin.ts) and [revision storage](site/book/grocery-store.ts) support editing, grouping, pantry actions, history, and stale-write rejection. Recipe ingredient IDs now reach the list.
+- [x] **3F** Recipe writes report unmapped ingredients. MCP adds `search_grocery_products`, `get_grocery_product`, `list_unrecognized_ingredients` and `update_grocery_mapping`. Existing recipe lines remain intact. No AI call is needed to generate the list.
+
+Compared 27 individual recipes, all recipes together, and the five-cookie set at half, single and double scale, with pantry on and off. All 174 label comparisons passed against the initial live configuration. Future intentional admin changes can change the baseline. Signed-in workflows and MCP mapping writes were exercised against local SQLite. Production checks covered anonymous access, catalog and pantry reads, mobile output, Keep and PDF. Owner writes were not exercised against live data.
 
 ## Resuming work
 
@@ -59,6 +74,7 @@ Run these checks from the repository root with Node.js 22.13 or later in the 22.
 ```powershell
 Set-Location site
 node --experimental-strip-types grocery.test.mjs
+node --experimental-strip-types catalog.test.mjs
 node --experimental-strip-types phase2.mjs
 node --experimental-strip-types test.mjs
 node scripts/book.mjs

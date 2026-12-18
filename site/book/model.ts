@@ -7,6 +7,7 @@ export const fraction = z
   .refine((s) => !s.includes("/") || Number(s.split("/")[1]) > 0);
 export const ingredient = z
   .object({
+    id: short.optional(),
     line: text,
     packageSize: short.optional(),
     alternatives: z.array(text).optional(),

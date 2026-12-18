@@ -13,6 +13,9 @@ function reconcile(db) {
   assert.deepEqual(
     JSON.parse(
       JSON.stringify({
+        ...(data.groceryCatalog
+          ? { groceryCatalog: restored.groceryCatalog ?? [] }
+          : {}),
         pantry: restored.pantry ?? [],
         archives: restored.archives,
         revisions: restored.revisions,

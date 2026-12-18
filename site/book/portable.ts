@@ -1,3 +1,4 @@
+import { checked } from "./grocery-store.ts";
 import { digest } from "../app/mcp/service.ts";
 import { validateRecord, type Recipe } from "../app/mcp/domain.ts";
 import { photos } from "./photos.ts";
@@ -14,6 +15,13 @@ type Revision = {
   operation: string;
 };
 type Data = {
+  groceryCatalog?: {
+    revision: number;
+    at: string;
+    action: string;
+    snapshot: string;
+    requestId: string | null;
+  }[];
   revisions: Revision[];
   pantry: { revision: number; items: string; at: string }[];
   archives: { sourceId: string; raw: string; format: number }[];
@@ -43,12 +51,14 @@ export async function pack(data: Data) {
   };
 }
 export async function exportBook(db: D1Database) {
-  const [revisions, archives, pantry] = await db.batch([
+  const [revisions, archives, pantry, catalog] = await db.batch([
     db.prepare("SELECT * FROM revisions ORDER BY seq"),
     db.prepare("SELECT * FROM archives ORDER BY sourceId"),
     db.prepare("SELECT * FROM pantry ORDER BY revision"),
+    db.prepare("SELECT * FROM groceryCatalog ORDER BY revision"),
   ]);
   const data = {
+    groceryCatalog: catalog.results,
     revisions: revisions.results,
     archives: archives.results,
     pantry: pantry.results,
@@ -118,6 +128,10 @@ export async function validateBundle(bundle: Awaited<ReturnType<typeof pack>>) {
     );
     for (const p of r.photos ?? []) check(Object.hasOwn(data.assets, p.path));
   }
+  data.groceryCatalog?.forEach((row, i) => {
+    check(row.revision === data.pantry.length + i + 1);
+    checked(JSON.parse(row.snapshot));
+  });
   data.pantry.forEach((p, i) => {
     const items = JSON.parse(p.items);
     check(

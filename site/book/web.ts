@@ -2,7 +2,15 @@
 import type { Recipe } from "../app/mcp/domain.ts";
 import { layout, recipePage, recipeHTML, groceryPage } from "./render.ts";
 import { esc } from "./model.ts";
-import { pantryChange, updatePantry } from "./pantry.ts";
+import {
+  readCatalog,
+  commit,
+  pantryView,
+  history,
+  previous,
+} from "./grocery-store.ts";
+import { pantryRef, pantryLabel, norm } from "./shopping.ts";
+import { pantryChange } from "./pantry.ts";
 import { current, directory, display, link, previousSlug } from "./catalog.ts";
 import { exportBook, validateBundle } from "./portable.ts";
 
@@ -60,7 +68,9 @@ async function lookup(db: D1Database, id: string): Promise<Recipe | undefined> {
   // derives a title-based URL for those records, so resolve that canonical
   // URL after the direct ID, slug, alias, and legacy-ID lookups miss.
   const candidates = await db
-    .prepare("SELECT snapshot FROM (" + current + ") ORDER BY seq DESC LIMIT 2001")
+    .prepare(
+      "SELECT snapshot FROM (" + current + ") ORDER BY seq DESC LIMIT 2001",
+    )
     .all<{ snapshot: string }>();
   if (candidates.results.length > 2000) return undefined;
   for (const candidate of candidates.results) {
@@ -81,13 +91,21 @@ async function route(req: Request, db: D1Database, owner: Owner) {
     return error("Read budget exceeded. Retry in one minute.", 429);
   const isOwner = await authorized(req.headers, owner);
   if (req.method === "POST") {
-    if (!["/api/pantry", "/api/backup/validate"].includes(p))
+    if (
+      !["/api/pantry", "/api/grocery-config", "/api/backup/validate"].includes(
+        p,
+      )
+    )
       return error("Use Nateâ€™s Recipes in ChatGPT. No draft was saved.", 410);
     if (
       !isOwner ||
       req.headers.get("origin") !== u.origin ||
       req.headers.get("x-recipe-action") !==
-        (p === "/api/pantry" ? "pantry" : "validate") ||
+        (p === "/api/pantry"
+          ? "pantry"
+          : p === "/api/grocery-config"
+            ? "grocery"
+            : "validate") ||
       req.headers.get("content-type") !== "application/json"
     )
       return error("Owner sign-in required.", 403);
@@ -98,24 +116,46 @@ async function route(req: Request, db: D1Database, owner: Owner) {
         return error("Backup failed validation. No data changed.");
       }
     }
-    let change;
+    const state = await readCatalog(db);
     try {
-      change = pantryChange.parse(await body(req, 64000));
-    } catch {
-      return error("Invalid pantry change.");
+      const change =
+        p === "/api/pantry"
+          ? pantryChange.parse(await body(req, 64000))
+          : await body(req, 800000);
+      if (change.baseRevision !== state.revision)
+        return error("Settings changed. Reload before saving.", 409);
+      let catalog = state.catalog,
+        action = "Updated My Pantry";
+      if (p === "/api/pantry") {
+        const ref = (v: string) =>
+          catalog.pantry.find(
+            (k) => norm(pantryLabel(catalog, k)) === norm(v),
+          ) ?? pantryRef(catalog, v);
+        const remove = new Set(change.remove.map(ref));
+        catalog.pantry = [
+          ...new Set([...catalog.pantry, ...change.add.map(ref)]),
+        ].filter((k) => !remove.has(k));
+        if (catalog.pantry.length > 300)
+          return error("Keep at most 300 pantry items.");
+      } else if (Number.isSafeInteger(change.restore)) {
+        const old = await previous(db, change.restore);
+        if (!old) return error("Unknown revision.");
+        catalog = old;
+        action = "Restored revision " + change.restore;
+      } else {
+        catalog = change.catalog;
+        action = String(change.action || "Updated grocery settings");
+      }
+      const saved = await commit(db, state.revision, catalog, action);
+      if (!saved) return error("Settings changed. Reload before saving.", 409);
+      return Response.json(p === "/api/pantry" ? pantryView(saved) : saved);
+    } catch (e) {
+      return error(
+        e instanceof Error && e.name === "Error"
+          ? e.message.slice(0, 220)
+          : "Check names, quantities and conversions.",
+      );
     }
-    const prev = await pantry(db);
-    if (prev.revision !== change.baseRevision)
-      return error("Pantry changed. Reload before saving.", 409);
-    const items = updatePantry(prev.items, change.add, change.remove);
-    if (items.length > 300) return error("Keep at most 300 pantry items.");
-    const result = await db
-      .prepare("INSERT OR IGNORE INTO pantry(revision,items,at) VALUES(?,?,?)")
-      .bind(prev.revision + 1, JSON.stringify(items), new Date().toISOString())
-      .run();
-    return result.meta.changes
-      ? Response.json({ revision: prev.revision + 1, items })
-      : error("Reload the pantry and retry.", 409);
   }
   if (!["GET", "HEAD"].includes(req.method))
     return error("Unsupported method", 405);
@@ -124,7 +164,24 @@ async function route(req: Request, db: D1Database, owner: Owner) {
       "User-agent: *\nDisallow: /backup\nDisallow: /export\nDisallow: /review\nDisallow: /api/commit\n",
     );
   if (p === "/api/session") return Response.json({ owner: isOwner });
-  if (p === "/api/pantry") return Response.json(await pantry(db));
+  if (p === "/api/pantry")
+    return Response.json(pantryView(await readCatalog(db)));
+  if (p === "/api/grocery-config")
+    return Response.json({ ...(await readCatalog(db)), owner: isOwner });
+  if (p === "/api/grocery-history" || p === "/api/grocery-inventory") {
+    if (!isOwner) return error("Owner sign-in required.", 403);
+    if (p.endsWith("history")) return Response.json(await history(db));
+    const rows = await db.prepare(current).all<{ snapshot: string }>();
+    return Response.json(
+      rows.results.map((row) => {
+        const { id, recipe } = display(JSON.parse(row.snapshot), u.origin);
+        return {
+          id,
+          recipe: { title: recipe.title, ingredients: recipe.ingredients },
+        };
+      }),
+    );
+  }
   if (p === "/export") {
     if (!isOwner) return error("Owner sign-in required.", 403);
     return Response.json(await exportBook(db), {
@@ -147,7 +204,7 @@ async function route(req: Request, db: D1Database, owner: Owner) {
     return html(
       layout(
         "My Pantry",
-        `<div class="compact-page"><h1>My Pantry</h1><p>These household items are visible to readers and excluded from grocery lists by default.</p><label>Add items (commas or one per line)<textarea id="pantry-add"></textarea></label><label>Remove items (commas or one per line)<textarea id="pantry-remove"></textarea></label><a id="pantry-signin" href="/signin-with-chatgpt?return_to=%2Fpantry" target="_top" hidden>Sign in as owner</a><button id="pantry-save" hidden>Save pantry changes</button><p id="status" role="status"></p><ul id="pantry-current"></ul><p class="muted">Butter means unsalted butter, sugar means granulated sugar, and flour means all-purpose flour. Whole eggs cover whites and yolks. Lemons cover juice and zest. Add just lemon juice to keep zest on your list.</p><p><a href="/groceries">Back to grocery list</a></p></div>`,
+        `<div class="compact-page"><h1>My Pantry</h1><p>These household items are visible to readers and excluded from grocery lists by default.</p><label>Add items (commas or one per line)<textarea id="pantry-add"></textarea></label><label>Remove items (commas or one per line)<textarea id="pantry-remove"></textarea></label><a id="pantry-signin" href="/signin-with-chatgpt?return_to=%2Fpantry" target="_top" hidden>Sign in as owner</a><button id="pantry-save" hidden>Save pantry changes</button><p id="status" role="status"></p><ul id="pantry-current"></ul><p class="muted">Pantry items follow your grocery aliases. A whole item covers its parts. Add just a component to keep the other parts on your shopping list.</p><p><a href="/groceries">Back to grocery list</a></p></div>`,
       ),
     );
   if (["/review", "/handoff", "/instructions.md"].includes(p))
@@ -254,15 +311,6 @@ async function route(req: Request, db: D1Database, owner: Owner) {
   }
   return error("Not found", 404);
 }
-async function pantry(db: D1Database) {
-  const row = await db
-    .prepare("SELECT revision,items FROM pantry ORDER BY revision DESC LIMIT 1")
-    .first<{ revision: number; items: string }>();
-  return {
-    revision: row?.revision ?? 1,
-    items: row ? (JSON.parse(row.items) as string[]) : [],
-  };
-}
 export async function serve(req: Request, db: D1Database, owner: Owner) {
   let response: Response;
   try {
@@ -287,7 +335,3 @@ export async function serve(req: Request, db: D1Database, owner: Owner) {
     headers,
   });
 }
-
-
-
-

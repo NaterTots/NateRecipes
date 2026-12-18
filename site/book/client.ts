@@ -1,5 +1,6 @@
+import { mountAdmin } from "./grocery-admin.ts";
 import { scaleLine } from "./scale.ts";
-import { pantryQuery, pantryChange, updatePantry } from "./pantry.ts";
+import { pantryQuery, pantryChange } from "./pantry.ts";
 import { esc, type RecordRecipe } from "./model.ts";
 
 import { rat, groceries, keepText, type Grocery } from "./grocery.ts";
@@ -61,8 +62,7 @@ function stored<T>(key: string, fallback: T): T {
 document.querySelectorAll<HTMLElement>("[data-add]").forEach((b) =>
   b.addEventListener("click", () => {
     const selected = stored<Record<string, string>>("selection", {});
-    selected[b.dataset.add!] =
-      scale?.value || "1";
+    selected[b.dataset.add!] = scale?.value || "1";
     localStorage.setItem("selection", JSON.stringify(selected));
     location.href = "/groceries";
   }),
@@ -81,7 +81,32 @@ if (location.pathname === "/groceries")
         found.push(...data.results);
         if (!data.hasMore) break;
       }
-      const pantry = await api("/api/pantry");
+      const state = await api("/api/grocery-config");
+      // Older lists stored the form separately. Preserve their exclusions.
+      for (const key of [...excluded]) {
+        try {
+          const [base, form, ...rest] = JSON.parse(key);
+          if (form) {
+            const id = base + " (" + form + ")";
+            if (
+              state.catalog.products.some((p: { id: string }) => p.id === id)
+            ) {
+              excluded.delete(key);
+              excluded.add(JSON.stringify([id, "", ...rest]));
+            }
+          }
+        } catch {
+          excluded.delete(key);
+        }
+      }
+      const batches = () =>
+        records
+          .filter((r) => selected[r.id])
+          .map((r) => ({
+            id: r.id,
+            recipe: r.recipe,
+            multiplier: selected[r.id],
+          }));
       const toggle = $<HTMLInputElement>("#include-pantry");
       toggle.checked = stored("include-pantry", false);
       toggle.disabled = false;
@@ -207,43 +232,67 @@ if (location.pathname === "/groceries")
       });
       function draw() {
         try {
-          const batches = records
-            .filter((r) => selected[r.id])
-            .map((r) => ({ recipe: r.recipe, multiplier: selected[r.id] }));
-          const omitted = toggle.checked ? [] : pantry.items;
+          const omitted = toggle.checked ? [] : state.catalog.pantry;
           const matched = new Set<string>();
-          rows = groceries(batches, omitted, "shopping", matched);
+          rows = groceries(
+            batches(),
+            omitted,
+            "shopping",
+            matched,
+            state.catalog,
+          );
           $("#pantry-matches").textContent = matched.size
-            ? "Excluded by My Pantry (" + matched.size + ") - " + [...matched].sort().join(", ")
+            ? "Excluded by My Pantry (" +
+              matched.size +
+              ") - " +
+              [...matched].sort().join(", ")
             : "";
           valid = true;
           localStorage.setItem("selection", JSON.stringify(selected));
           localStorage.setItem("excluded", JSON.stringify([...excluded]));
           $("#breakdown-hint").hidden = !rows.length;
-          const expanded = new Set(Array.from(document.querySelectorAll<HTMLDetailsElement>("#grocery-list details[open]"), d => d.dataset.key));
-          const includedAisles = new Set(rows.filter(r => !excluded.has(r.key)).map(r => r.aisle));
+          const expanded = new Set(
+            Array.from(
+              document.querySelectorAll<HTMLDetailsElement>(
+                "#grocery-list details[open]",
+              ),
+              (d) => d.dataset.key,
+            ),
+          );
+          const includedAisles = new Set(
+            rows.filter((r) => !excluded.has(r.key)).map((r) => r.aisle),
+          );
           let last = "";
           $("#grocery-list").innerHTML = rows
             .map((r) => {
-              const head = last !== r.aisle ? `<h2 class="${includedAisles.has(r.aisle) ? "" : "screen-only"}">${esc(r.aisle)}</h2>` : "";
+              const head =
+                last !== r.aisle
+                  ? `<h2 class="${includedAisles.has(r.aisle) ? "" : "screen-only"}">${esc(r.aisle)}</h2>`
+                  : "";
               last = r.aisle;
               const key = esc(r.key);
               const skipped = excluded.has(r.key);
               const label = esc(r.label);
-              const sources = r.sources.map(source =>
-                `<li><strong>${esc(source.title)}</strong>${source.multiplier === "1" ? "" : " \u00b7 " + esc(source.multiplier) + "\u00d7"}<div>${source.lines.map(esc).join(" + ")}</div>${source.overlap ? `<div class="muted">${esc(source.overlap)}</div>` : ""}</li>`
-              ).join("");
-              return head + `<div class="grocery-item ${skipped ? "excluded" : ""}">
+              const sources = r.sources
+                .map(
+                  (source) =>
+                    `<li><strong>${esc(source.title)}</strong>${source.multiplier === "1" ? "" : " \u00b7 " + esc(source.multiplier) + "\u00d7"}<div>${source.lines.map(esc).join(" + ")}</div>${source.overlap ? `<div class="muted">${esc(source.overlap)}</div>` : ""}</li>`,
+                )
+                .join("");
+              return (
+                head +
+                `<div class="grocery-item ${skipped ? "excluded" : ""}">
                 <input aria-label="Include ${label}" data-item="${key}" type="checkbox" ${skipped ? "" : "checked"}>
                 <span class="print-box">&#9633;</span>
                 <details data-key="${key}" ${expanded.has(r.key) ? "open" : ""}>
                   <summary>${label}${r.pantry ? " <small>Pantry</small>" : ""}${r.storeHint ? ` <strong>Non-Aldi: ${esc(r.storeHint)}</strong>` : ""}</summary>
                   <div class="grocery-breakdown screen-only">
                     <ul>${sources}</ul>
-                    ${r.notes.map(note => `<p>${esc(note)}</p>`).join("")}
+                    ${r.notes.map((note) => `<p>${esc(note)}</p>`).join("")}
                   </div>
                 </details>
-              </div>`;
+              </div>`
+              );
             })
             .join("");
           $<HTMLTextAreaElement>("#keep-text").value = keepText(rows, excluded);
@@ -291,6 +340,14 @@ if (location.pathname === "/groceries")
         Object.keys(selected).length === 0;
       drawSelection();
       draw();
+      if (state.owner) mountAdmin(state, batches, draw, api);
+      else
+        document
+          .querySelector(".shopping-hints")!
+          .insertAdjacentHTML(
+            "beforeend",
+            '<a class="muted" href="/signin-with-chatgpt?return_to=%2Fgroceries" target="_top">Owner sign-in</a>',
+          );
     } catch (e) {
       status((e as Error).message);
     }
@@ -301,7 +358,7 @@ if (location.pathname === "/pantry")
     try {
       const current = await api("/api/pantry");
       const identity = await api("/api/session");
-      $("#pantry-current").innerHTML = updatePantry(current.items, [], [])
+      $("#pantry-current").innerHTML = current.items
         .map((x: string) => `<li>${esc(x)}</li>`)
         .join("");
       const split = (id: string) =>
@@ -319,8 +376,6 @@ if (location.pathname === "/pantry")
           add: split("#pantry-add"),
           remove: split("#pantry-remove"),
         });
-        if (updatePantry(current.items, change.add, change.remove).length > 300)
-          throw Error("Keep at most 300 items.");
         return change;
       }
       signIn.addEventListener("click", (event) => {

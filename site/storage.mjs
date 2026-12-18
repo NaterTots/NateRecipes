@@ -22,8 +22,14 @@ export function clean(
       "utf8",
     ),
   );
+  db.exec(
+    readFileSync(
+      new URL("./drizzle/0002_wealthy_gateway.sql", import.meta.url),
+      "utf8",
+    ),
+  );
   db.exec("BEGIN");
-  for (const table of ["revisions", "archives", "pantry"]) {
+  for (const table of ["revisions", "archives", "pantry", "groceryCatalog"]) {
     const keys = db
       .prepare("PRAGMA table_info(" + table + ")")
       .all()
@@ -47,6 +53,13 @@ export function clean(
 export function dump(db) {
   return {
     format: 1,
+    ...(db.prepare("SELECT COUNT(*) AS n FROM groceryCatalog").get().n
+      ? {
+          groceryCatalog: db
+            .prepare("SELECT * FROM groceryCatalog ORDER BY revision")
+            .all(),
+        }
+      : {}),
     ...(db.prepare("SELECT COUNT(*) AS n FROM pantry").get().n
       ? { pantry: db.prepare("SELECT * FROM pantry ORDER BY revision").all() }
       : {}),

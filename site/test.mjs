@@ -18,7 +18,7 @@ const run = (name, args) =>
   call(db, name, args, identity, owner, "https://example.invalid");
 const get = async (recipeId) => (await run("get_recipe", { recipeId })).recipe;
 const hit = (query) => run("search_recipes", { query });
-assert.equal(tools.length, 9);
+assert.equal(tools.length, 13);
 assert.equal(
   slug({
     id: "honey-berbere-carrots",
